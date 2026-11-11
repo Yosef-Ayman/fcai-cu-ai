@@ -1,0 +1,50 @@
+---
+title: "Lecture 1: Introduction to Machine Learning"
+description: "Concept and hypothesis, supervised, unsupervised and reinforcement learning, and the course roadmap."
+quiz:
+  - q: "If c(x) is discrete and finite, the task is called:"
+    options: ["Regression", "Classification", "Clustering", "Reinforcement learning"]
+    answer: 2
+    explain: "Discrete and finite outputs mean classification."
+  - q: "Which method has the objective of finding the optimal policy?"
+    options: ["Supervised learning", "Unsupervised learning", "Reinforcement learning", "Regression"]
+    answer: 3
+    explain: "The optimal policy is the one that gives the maximum accumulated rewards."
+  - q: "Clustering is an example of:"
+    options: ["Supervised learning", "Unsupervised learning", "Reinforcement learning"]
+    answer: 2
+---
+
+## Concept and Hypothesis
+
+In machine learning, we have some **concept** about some **object**.
+
+- `c(x)` is the object descriptor
+- The objective is to **learn** this object, i.e. to get a **hypothesis** `h(x)` that approximates `c(x)`
+
+## Basic ML Methods
+
+### Supervised Learning
+
+- If `c(x)` is discrete and finite, it is **classification**
+- If `c(x)` is continuous and infinite, it is **regression**
+
+### Unsupervised Learning
+
+Example task: **clustering**.
+
+### Reinforcement Learning
+
+- Find the optimum state sequence to reach the goal
+- State transitions happen through actions according to a policy
+- The objective is to get the **optimal policy**, the one that gives the maximum accumulated rewards
+
+## Course Topics
+
+1. Bayesian Decision Theory
+2. Statistical Learning Theory
+3. Statistical Models (parametric and non-parametric)
+4. Linear Discriminant Functions
+5. Back Propagation Network
+6. SVM
+7. Decision Tree
