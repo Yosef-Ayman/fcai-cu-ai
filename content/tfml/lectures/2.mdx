@@ -1,0 +1,587 @@
+---
+title: "Lecture 2: Bayesian Decision Theory"
+description: "Cost and risk, the Bayesian hypothesis, MAP classifier, likelihood ratio test and threshold, with the related midterm and sheet questions."
+quiz:
+  - q: "The error cost (loss) C(h(x), c(x)) is:"
+    options: ["Always the zero-one loss", "A user-defined function", "The posterior probability", "The likelihood ratio"]
+    answer: 2
+    explain: "The designer chooses the cost function that fits the application. Zero-one loss is just the most common choice for classification."
+  - q: "The error risk R(h) is:"
+    options: ["The maximum error cost", "The mean (expected) value of the error cost", "The probability of the prior", "The likelihood of the data"]
+    answer: 2
+    explain: "R(h) = E[C(h(x), y)], the weighted sum of costs where the weights are the probabilities."
+  - q: "For the zero-one loss, C(y_hat, y) equals:"
+    options: ["1 when y_hat = y and 0 otherwise", "0 when y_hat = y and 1 otherwise", "(y_hat - y) squared", "The absolute difference |y_hat - y|"]
+    answer: 2
+    explain: "Correct decision costs 0, any wrong decision costs 1."
+  - q: "A discrete variable x takes values 1, 2, 3 with p(x) = 0.7, 0.1, 0.2. The mean value of x is:"
+    options: ["1.0", "1.5", "2.0", "2.5"]
+    answer: 2
+    explain: "E[x] = 1(0.7) + 2(0.1) + 3(0.2) = 0.7 + 0.2 + 0.6 = 1.5."
+  - q: "The Bayesian hypothesis h* is defined as:"
+    options: ["argmax of R(h)", "argmin of R(h)", "min of R(h)", "The h with the largest posterior"]
+    answer: 2
+    explain: "h* = argmin R(h): the hypothesis that gives the minimum risk."
+  - q: "For A = [3, 5, 2, 1, 7] (indices 0 to 4), what is argmin A[i]?"
+    options: ["1", "2", "3", "4"]
+    answer: 3
+    explain: "min A[i] = 1 (the value) and it sits at index 3, so argmin = 3. min returns the value, argmin returns the position."
+  - q: "To compute the Bayesian classifier h*(x) = argmin over y_hat of the sum over y of C(y_hat, y) p(y|x), we need:"
+    options: ["Only x", "x, the cost function, and the posterior p(y|x)", "Only the prior p(y)", "Only the evidence p(x)"]
+    answer: 2
+    explain: "Information needed: x, C(h(x), y) and p(y|x)."
+  - q: "In Bayes' law p(y|x) = p(y)p(x|y) / p(x), the term p(x) is called:"
+    options: ["Prior", "Likelihood", "Evidence", "Posterior"]
+    answer: 3
+    explain: "p(y) is the prior, p(x|y) the likelihood, p(x) the evidence, p(y|x) the posterior."
+  - q: "Why can p(x) be ignored when finding the best class?"
+    options: ["It is always 1", "It does not depend on y, so it does not change the argmax", "It is always 0", "It is the same as the prior"]
+    answer: 2
+    explain: "p(x) is the same for every class, so it only scales all posteriors equally."
+  - q: "The Bayesian classifier under the zero-one loss is called:"
+    options: ["ML classifier", "MAP classifier", "Minimax classifier", "Least squares classifier"]
+    answer: 2
+    explain: "With zero-one loss, h*(x) = argmax p(y|x), the Maximum A Posteriori classifier."
+  - q: "With zero-one loss, the sum over y of lambda(y_hat, y) p(y|x) simplifies to:"
+    options: ["p(y_hat|x)", "1 - p(y_hat|x)", "1 + p(y_hat|x)", "p(y_hat) p(x|y_hat)"]
+    answer: 2
+    explain: "All terms count 1 except y = y_hat, so the sum is 1 - p(y_hat|x). Minimizing it means maximizing p(y_hat|x)."
+  - q: "The MAP classifier can also be written as:"
+    options: ["argmax p(y) p(x|y)", "argmin p(y) p(x|y)", "argmax p(x)", "argmin p(y|x)"]
+    answer: 1
+    explain: "Because p(y|x) is proportional to p(y)p(x|y), maximizing one maximizes the other."
+  - q: "In this course, the likelihood ratio is defined as:"
+    options: ["p(x|y1) / p(x|y0)", "p(x|y0) / p(x|y1)", "p(y0) / p(y1)", "p(y0|x) p(y1|x)"]
+    answer: 2
+    explain: "Lambda(x) = p(x|y0) / p(x|y1), with y0 the null hypothesis."
+  - q: "In the lecture's LRT convention, if Lambda(x) < tau then the decision is:"
+    options: ["y0", "y1", "A tie", "Reject the data"]
+    answer: 2
+    explain: "Lambda(x) < tau gives y1, Lambda(x) > tau gives y0, and equality is a tie. (Small Lambda means the null y0 is rejected.)"
+  - q: "For the zero-one loss, the threshold is tau_MAP equal to:"
+    options: ["pi0 / (1 - pi0)", "(1 - pi0) / pi0", "1 / pi0", "pi0"]
+    answer: 2
+    explain: "tau_MAP = (1 - pi0) / pi0, where pi0 = p(y0)."
+  - q: "If p(y = 0) = 0.4 and the zero-one loss is used, tau_MAP equals:"
+    options: ["0.67", "1", "1.5", "2.5"]
+    answer: 3
+    explain: "tau = 0.6 / 0.4 = 1.5."
+  - q: "With costs lambda00 = lambda11 = 0, lambda01 = 2, lambda10 = 1 and equal priors (pi0 = 0.5), the Bayes threshold tau_B is:"
+    options: ["0.5", "1", "2", "4"]
+    answer: 3
+    explain: "tau_B = (lambda11 - lambda01)/(lambda00 - lambda10) x (1 - pi0)/pi0 = (-2)/(-1) x 1 = 2."
+  - q: "[Sheet 1, Q1] p(x,y0) = 0.3e^(-x) and p(x,y1) = 1.4e^(-2x) for x >= 0. The prior p(y0) is:"
+    options: ["0.3", "0.4", "0.7", "1.4"]
+    answer: 1
+    explain: "p(y0) is the integral of 0.3e^(-x) from 0 to infinity, which is 0.3 (and p(y1) = 1.4/2 = 0.7)."
+  - q: "[Sheet 1, Q1a] At x = 2 the zero-one Bayesian classifier outputs:"
+    options: ["y0, since 0.0406 > 0.0256", "y1, since 0.0256 > 0.0406", "A tie", "Cannot be determined"]
+    answer: 1
+    explain: "p(2,y0) = 0.3e^(-2) = 0.0406 and p(2,y1) = 1.4e^(-4) = 0.0256. The larger joint wins, so y0."
+  - q: "[Sheet 1, Q1b] The likelihood ratio for p(x|y0) = e^(-x) and p(x|y1) = 2e^(-2x) is:"
+    options: ["e^(x) / 2", "2e^(-x)", "e^(-3x) / 2", "2e^(x)"]
+    answer: 1
+    explain: "Lambda(x) = e^(-x) / (2e^(-2x)) = e^(x) / 2."
+  - q: "[Sheet 1, Q1c] The generalization risk of that MAP classifier is approximately:"
+    options: ["0.134", "0.268", "0.357", "0.700"]
+    answer: 2
+    explain: "R = pi0 PFA + (1 - pi0)(1 - PD) = 0.3(11/14) + 0.7(9/196), which is about 0.268."
+  - q: "[Sheet 1, Q2] p(x,y0) = 0.2 and p(x,y1) = 0.3x on 0 <= x <= 2. The priors are:"
+    options: ["0.5 and 0.5", "0.4 and 0.6", "0.6 and 0.4", "0.2 and 0.8"]
+    answer: 2
+    explain: "pi0 = 0.2 x 2 = 0.4 and pi1 = 0.3 x (2^2 / 2) = 0.6."
+  - q: "[Sheet 1, Q2] The zero-one Bayesian decision at x = 1 is:"
+    options: ["y0", "y1", "Tie", "Undefined"]
+    answer: 2
+    explain: "p(1,y0) = 0.2 and p(1,y1) = 0.3. The larger is y1."
+  - q: "[Sheet 1, Q2] The likelihood ratio is Lambda(x) = 1/x, so the generalization risk of the MAP classifier is:"
+    options: ["1/6", "1/4", "1/3", "1/2"]
+    answer: 3
+    explain: "tau = 1.5, decide y1 when x > 2/3. PFA = 2/3 and PD = 8/9, so R = 0.4(2/3) + 0.6(1/9) = 1/3."
+  - q: "[Midterm 2025, Q2b] With P(y=0) = 0.4, p(x|y0) = 2e^(-2x) and p(x|y1) = 10x e^(-5x^2), the Bayesian hypothesis decides y1 when:"
+    options: ["x is smaller than b1 or larger than b2", "x lies between b1 and b2 (about 0.113 and 0.839)", "x is larger than 1.5", "Always"]
+    answer: 2
+    explain: "Lambda(x) < ln-threshold holds only in the interval between the roots of 5x^2 - 2x - ln x - ln 7.5 = 0, about 0.1133 and 0.8386."
+  - q: "[Midterm 2025, Q2b] The Bayesian risk of that classifier is approximately:"
+    options: ["0.09", "0.30", "0.61", "0.91"]
+    answer: 2
+    explain: "R = 0.4(0.6103) + 0.6(1 - 0.9081) = 0.2441 + 0.0552, about 0.299."
+---
+
+## 1. Notation and the Objective
+
+- `x` is an **input vector** describing some object.
+- `c(x)` is the **concept** about `x` (unknown). Example: the **label** of `x`.
+- `h(x)` is the **hypothesis** about `x`.
+- **Objective:** get `h(x)` that approximates `c(x)`.
+
+We also write:
+
+- `y = c(x)` is the **true concept** (the label).
+- `y_hat = h(x)` is the **predicted concept** (the hypothesis output).
+
+**An error happens when `h(x) != c(x)`**, that is, when `y_hat != y`.
+
+---
+
+## 2. Error Cost (Loss)
+
+The **error cost** is a **user-defined function** `C(h(x), c(x))`, or equivalently `C(y_hat, y)`. It tells us how bad each kind of mistake is.
+
+### 2.1 Binary classification: the general cost
+
+For `y, y_hat` in `{y0, y1}`:
+
+```
+C(y_hat, y) = lambda00   if y_hat = y0 and y = y0
+              lambda01   if y_hat = y0 and y = y1
+              lambda10   if y_hat = y1 and y = y0
+              lambda11   if y_hat = y1 and y = y1
+```
+
+The subscript order is `lambda(y_hat, y)`: first the **decision**, then the **truth**.
+
+In many cases `lambda00 = lambda11 = 0` (a correct decision costs nothing).
+
+### 2.2 Zero-one loss
+
+The most common cost function in machine learning classification:
+
+```
+C(y_hat, y) = 0   if y_hat = y
+              1   if y_hat != y
+```
+
+This is the special case `lambda00 = lambda11 = 0` and `lambda01 = lambda10 = 1`.
+
+### 2.3 Costs for real-valued outputs
+
+If `y_hat` and `y` are real numbers we can define:
+
+- Absolute error: `C(y_hat, y) = |y_hat - y|`
+- Squared error: `C(y_hat, y) = (y_hat - y)^2`
+- Tolerance loss: `C(y_hat, y) = 0 if |y_hat - y| < epsilon, and 1 otherwise`
+
+---
+
+## 3. Error Risk
+
+**Error risk** is the **mean value** of the error cost.
+
+**Mean value** = a weighted sum of values, where the weights are the probabilities.
+
+### Example from the lecture
+
+| x | 1 | 2 | 3 |
+|---|---|---|---|
+| p(x) | 0.7 | 0.1 | 0.2 |
+
+```
+E[x] = sum over x of x p(x)
+     = 1(0.7) + 2(0.1) + 3(0.2)
+     = 0.7 + 0.2 + 0.6
+     = 1.5
+```
+
+### Risk of a hypothesis
+
+```
+R(h) = E[ C(h(x), y) ]
+```
+
+The cost depends on two variables, `x` and `y`, both considered **random**. In classification, `x` is continuous and `y` is discrete, so:
+
+```
+R(h) = integral over x of ( sum over y of C(h(x), y) p(x, y) ) dx
+```
+
+---
+
+## 4. The Bayesian Hypothesis
+
+The **optimum hypothesis** `h*` is the hypothesis giving the **minimum risk**. It is called the **Bayesian hypothesis**:
+
+```
+h* = argmin over h of R(h)
+```
+
+**min vs argmin** (the lecture's example): for `A = [3, 5, 2, 1, 7]` with indices 0 to 4,
+
+- `min A[i] = 1` (the smallest **value**)
+- `argmin A[i] = 3` (the **index** where the minimum occurs)
+
+### 4.1 Derivation for classifiers (know this derivation)
+
+Use `p(x, y) = p(x) p(y|x)`:
+
+```
+h* = argmin_h E[ C(h(x), y) ]
+   = argmin_h  integral_x  sum_y  C(h(x), y) p(x, y)  dx
+   = argmin_h  integral_x  sum_y  C(h(x), y) p(x) p(y|x)  dx
+   = argmin_h  integral_x  p(x) * [ sum_y C(h(x), y) p(y|x) ]  dx
+```
+
+Since `p(x) >= 0`, the integral is smallest when the bracket is smallest **at every x**. So we can minimize point by point:
+
+```
+h*(x) = argmin over h(x) of  sum_y C(h(x), y) p(y|x)
+      = argmin over y_hat of sum_y C(y_hat, y) p(y|x)
+```
+
+**Information needed:** `x`, the cost `C(h(x), y)`, and the **posterior probability** `p(y|x)` (the probability of `y` given `x`).
+
+### 4.2 The algorithm for h*(x)
+
+```
+1. min = infinity, K = y0
+2. for each y_hat in {y0, y1, ..., yc}:
+       sum = 0
+       for each y in {y0, y1, ..., yc}:
+           sum += C(y_hat, y) * p(y|x)
+       end
+       if sum < min:
+           min = sum
+           K = y_hat
+       end if
+   end for
+3. return K
+```
+
+In words: for every possible decision, compute its **expected cost**, then return the decision with the smallest expected cost.
+
+---
+
+## 5. Bayes' Law (Getting the Posterior)
+
+The exact value of `p(y|x)` is usually **not known** in practice, so we compute it from Bayes' law:
+
+```
+p(y|x) = p(y) p(x|y) / p(x)
+```
+
+- `p(y)` is the **Prior**
+- `p(x given y)`, written `p(x|y)`, is the **Likelihood**
+- `p(x)` is the **Evidence**
+- `p(y given x)`, written `p(y|x)`, is the **Posterior**
+
+Because `p(x)` is the same for all classes, it does not affect the `argmin` or `argmax`, so it can be dropped.
+
+### Lecture example (temperature)
+
+`x` is body temperature. The likelihood `p(x|y = flu)` is a bell curve centered around **38.5**, and `p(x|y = fever)` is a bell curve centered around **41**. Given a measured temperature, we combine each likelihood with its prior to find which diagnosis is more probable.
+
+---
+
+## 6. Special Case 1: Zero-One Loss gives the MAP Classifier
+
+With `lambda(y_hat, y) = 0` when `y_hat = y` and `1` otherwise:
+
+```
+h*(x) = argmin_y_hat  sum_y lambda(y_hat, y) p(y|x)
+      = argmin_y_hat  [ ( sum_y p(y|x) ) - p(y_hat|x) ]
+      = argmin_y_hat  [ 1 - p(y_hat|x) ]
+      = argmax_y_hat  p(y_hat|x)
+```
+
+So:
+
+```
+h_zol(x) = argmax_y p(y|x) = h_MAP(x)  (Maximum A Posteriori)
+         = argmax_y p(y) p(x|y)
+```
+
+**Key idea:** all terms in the sum equal `p(y|x)` except the one with `y = y_hat`, which is removed. The sum of all posteriors is 1, so the risk of choosing `y_hat` is `1 - p(y_hat|x)`. Choose the class with the **largest posterior**.
+
+---
+
+## 7. Special Case 2: Binary Classifiers and the Likelihood Ratio Test (LRT)
+
+For two classes `y0` and `y1`, the expected cost of each decision is:
+
+```
+decide y0:  lambda00 p(y0|x) + lambda01 p(y1|x)
+decide y1:  lambda10 p(y0|x) + lambda11 p(y1|x)
+```
+
+We choose `y0` when its expected cost is smaller:
+
+```
+(lambda00 - lambda10) p(y0|x)   <   (lambda11 - lambda01) p(y1|x)     (decide y0)
+```
+
+Rearrange (both brackets are negative because a correct decision costs less, so dividing flips the direction) to get:
+
+```
+p(y0|x) / p(y1|x)  >  (lambda11 - lambda01) / (lambda00 - lambda10)     (decide y0)
+```
+
+Apply Bayes' law to both posteriors (the evidence cancels):
+
+```
+p(y0) p(x|y0) / ( p(y1) p(x|y1) )  >  (lambda11 - lambda01) / (lambda00 - lambda10)
+```
+
+Move the prior ratio to the right side:
+
+```
+p(x|y0) / p(x|y1)  >  [ (lambda11 - lambda01) / (lambda00 - lambda10) ] * [ p(y1) / p(y0) ]
+```
+
+### The LRT
+
+- **Likelihood ratio:** `Lambda(x) = p(x|y0) / p(x|y1)`
+- **Bayes threshold:**
+
+```
+tau_B = (lambda11 - lambda01) / (lambda00 - lambda10)  *  (1 - pi0) / pi0
+```
+
+where `pi0 = p(y0)` is the prior of the null class and `p(y1) = 1 - pi0`.
+
+**Decision rule** (memorize this convention):
+
+```
+if Lambda(x) < tau_B  then return y1
+else if Lambda(x) > tau_B  then return y0
+else: tie
+```
+
+- `Lambda(x) < tau` is the **null rejection region** (we reject `y0` and choose `y1`).
+- `Lambda(x) = tau_B` is the **decision boundary** between the two regions in the feature space.
+
+### Zero-one loss (binary)
+
+Substituting `lambda00 = lambda11 = 0` and `lambda01 = lambda10 = 1`, the first fraction becomes `(-1)/(-1) = 1`:
+
+```
+tau_MAP = (1 - pi0) / pi0
+```
+
+**Quick checks:**
+
+- Equal priors (`pi0 = 0.5`) gives `tau_MAP = 1`.
+- `pi0 = 0.4` gives `tau = 0.6/0.4 = 1.5`.
+- `pi0 = 0.3` gives `tau = 0.7/0.3 = 7/3`.
+
+### Risk of a binary classifier (needed for the exam questions below)
+
+Define the two error rates of a decision rule:
+
+- **False alarm:** `P_FA = P(decide y1 | y0)` (integral of `p(x|y0)` over the null rejection region)
+- **Detection:** `P_D = P(decide y1 | y1)` (integral of `p(x|y1)` over the null rejection region)
+
+With zero-one loss, the risk is the probability of error:
+
+```
+R(h) = pi0 * P_FA + (1 - pi0) * (1 - P_D)
+```
+
+This formula is used in the sheet and midterm questions below. The full study of `P_FA`, `P_D`, ROC and the risk-minimizing threshold continues in the next lecture (Classifier Risk, LRT, ROC).
+
+---
+
+## 8. Related Exam and Sheet Questions
+
+These are the questions from the midterm and the sheets that rely on this lecture. Practice them first on your own, then compare with the solutions.
+
+### 8.1 Sheet 1, Question 1
+
+Joint distribution for `x >= 0`:
+
+```
+p(x, y0) = 0.3 e^(-x)
+p(x, y1) = 1.4 e^(-2x)
+```
+
+**(a) Output of the zero-one Bayesian classifier at x = 2.**
+
+This is the MAP classifier, so compare the joint values (the same as comparing posteriors, since `p(x)` is common):
+
+```
+p(2, y0) = 0.3 e^(-2) = 0.0406
+p(2, y1) = 1.4 e^(-4) = 0.0256
+```
+
+The larger is `y0`, so the output is **y0**.
+
+**(b) Prior and likelihood ratio.**
+
+```
+p(y0) = integral 0.3 e^(-x) dx from 0 to infinity = 0.3
+p(y1) = integral 1.4 e^(-2x) dx from 0 to infinity = 1.4 / 2 = 0.7
+```
+
+Divide the joint by the prior to get the likelihoods:
+
+```
+p(x|y0) = 0.3 e^(-x) / 0.3 = e^(-x)
+p(x|y1) = 1.4 e^(-2x) / 0.7 = 2 e^(-2x)
+
+Lambda(x) = e^(-x) / (2 e^(-2x)) = e^(x) / 2
+```
+
+**(c) Generalization risk of the zero-one Bayesian classifier.**
+
+```
+tau_MAP = (1 - 0.3) / 0.3 = 7/3
+```
+
+Null rejection region (decide `y1`): `Lambda(x) < tau`
+
+```
+e^(x)/2 < 7/3   -->   e^(x) < 14/3   -->   x < ln(14/3)
+```
+
+Error rates:
+
+```
+P_FA = integral from 0 to ln(14/3) of e^(-x) dx = 1 - 3/14 = 11/14
+P_D  = integral from 0 to ln(14/3) of 2e^(-2x) dx = 1 - (3/14)^2 = 1 - 9/196 = 187/196
+```
+
+Risk:
+
+```
+R = pi0 P_FA + (1 - pi0)(1 - P_D)
+  = 0.3 (11/14) + 0.7 (9/196)
+  = 0.2357 + 0.0321
+  = 0.268
+```
+
+### 8.2 Sheet 1, Question 2
+
+Joint distribution for `0 <= x <= 2`:
+
+```
+p(x, y0) = 0.2
+p(x, y1) = 0.3 x
+```
+
+**(a) Decision at x = 1.**
+
+```
+p(1, y0) = 0.2,   p(1, y1) = 0.3
+```
+
+The larger is `y1`, so the output is **y1**.
+
+**(b) Prior and likelihood ratio.**
+
+```
+pi0 = integral 0.2 dx from 0 to 2 = 0.4
+pi1 = integral 0.3x dx from 0 to 2 = 0.3 * (4/2) = 0.6        (check: 0.4 + 0.6 = 1)
+
+p(x|y0) = 0.2 / 0.4 = 0.5
+p(x|y1) = 0.3x / 0.6 = 0.5 x
+
+Lambda(x) = 0.5 / (0.5 x) = 1/x
+```
+
+**(c) Generalization risk.**
+
+```
+tau_MAP = 0.6 / 0.4 = 1.5
+```
+
+Decide `y1` when `Lambda(x) < 1.5`:
+
+```
+1/x < 1.5   -->   x > 2/3        (region: 2/3 < x <= 2)
+
+P_FA = integral from 2/3 to 2 of 0.5 dx   = 0.5 (4/3)        = 2/3
+P_D  = integral from 2/3 to 2 of 0.5x dx  = 0.25 (4 - 4/9)   = 8/9
+
+R = 0.4 (2/3) + 0.6 (1 - 8/9)
+  = 0.2667 + 0.0667
+  = 1/3
+```
+
+**Sanity check:** the risk also equals the integral of the **smaller** joint density, `min(p(x,y0), p(x,y1))`. For `x < 2/3` the smaller is `0.3x` (area `0.15 (4/9) = 0.0667`), and for `x > 2/3` the smaller is `0.2` (area `0.2 (4/3) = 0.2667`). Total = `1/3`. Same answer.
+
+### 8.3 Midterm 2025, Question 2[b] (i)
+
+Given:
+
+```
+P(y = 0) = 0.4
+p(x|y0) = 2 e^(-2x)          for x >= 0
+p(x|y1) = 10 x e^(-5x^2)     for x >= 0
+```
+
+**Find the Bayesian hypothesis `h_B(x)` that minimizes the zero-one loss risk, and the Bayesian risk.**
+
+**Step 1: likelihood ratio and threshold**
+
+```
+Lambda(x) = 2 e^(-2x) / (10 x e^(-5x^2)) = e^(5x^2 - 2x) / (5x)
+
+tau = (1 - P(y=0)) / P(y=0) = 0.6 / 0.4 = 1.5
+```
+
+**Step 2: null rejection region (decide y1) is `Lambda(x) < tau`.** Take the natural log:
+
+```
+5x^2 - 2x - ln(5x) < ln 1.5
+5x^2 - 2x - ln x - ln 5 - ln 1.5 < 0
+5x^2 - 2x - ln x - ln 7.5 < 0
+```
+
+**Step 3: solve the inequality.** The left side is large and positive when `x` is near 0 (because of `-ln x`) and also when `x` is large (because of `5x^2`). So it is negative only **between two roots** `b1` and `b2`. A table of values shows the sign changes between 0.1 and 0.2, and between 0.8 and 0.9. Newton-Raphson gives:
+
+```
+b1 = 0.11334
+b2 = 0.83886
+```
+
+**Bayesian hypothesis:**
+
+```
+h_B(x) = y1   if b1 < x < b2
+         y0   otherwise
+```
+
+**Step 4: Bayesian risk.**
+
+```
+P_FA = integral from b1 to b2 of 2e^(-2x) dx   = e^(-2 b1) - e^(-2 b2)   = 0.6103
+P_D  = integral from b1 to b2 of 10x e^(-5x^2) dx = e^(-5 b1^2) - e^(-5 b2^2) = 0.9081
+
+R = pi0 P_FA + (1 - pi0)(1 - P_D)
+  = 0.4 (0.6103) + 0.6 (1 - 0.9081)
+  = 0.2441 + 0.0552
+  = 0.299
+```
+
+The model solution in the midterm stops at `P_FA` and `P_D`; the final risk of about **0.299** comes from plugging them into the risk formula above.
+
+**Exam tip:** this question is the same recipe as Sheet 1, Q1(c): (1) get `Lambda(x)`, (2) get `tau_MAP`, (3) solve `Lambda(x) < tau` for the region, (4) integrate the likelihoods over that region, (5) plug into `R`. The only new difficulty is that the region is an interval, so there are two bounds found numerically.
+
+---
+
+## 9. Where the Other Exam Questions Belong
+
+Tentative mapping, to be confirmed as each lecture arrives:
+
+| Question | Topic | Likely lecture |
+|---|---|---|
+| Sheet 1 Q3, Q4 (`P_FA(tau)`, `P_D(tau)`, theoretical ROC) | LRT and ROC | 3 (Classifier risk, LRT, ROC) |
+| Sheet 1 Q5, Midterm Q2[a] (empirical ROC, approximate minimax threshold) | Empirical ROC and minimax | 4 (Minimax classifier, empirical risk) |
+| Midterm Q1 (PAC learnability, sample size bound) | Learning theory | To be confirmed |
+| Sheet 2 Q1 to Q5, Midterm Q3[a] (MLE and MAP estimators) | Classifier training approach | 5 |
+| Midterm Q4[a] (least squares linear discriminant), Q4[b] (MLP update) | Training and hidden layers | 5 and 6 |
+| Sheet 2 Q3 (naive Bayes Gaussian MLE) | Gaussian classifier | 6 |
+| Sheet 2 Q6, Q7, Midterm Q3[b] (EM auxiliary function) | Gaussian mixture / EM | 7 |
+
+---
+
+## 10. Quick Revision Summary
+
+- `y = c(x)` true label, `y_hat = h(x)` prediction. Error when they differ.
+- **Cost** is user-defined. **Risk** `R(h) = E[C(h(x), y)]`.
+- **Bayesian hypothesis:** `h* = argmin R(h)`, and pointwise `h*(x) = argmin_y_hat sum_y C(y_hat, y) p(y|x)`.
+- **Bayes' law:** posterior = prior x likelihood / evidence. Evidence is dropped in `argmax`.
+- **Zero-one loss gives MAP:** `h(x) = argmax p(y|x) = argmax p(y) p(x|y)`.
+- **Binary LRT:** `Lambda(x) = p(x|y0)/p(x|y1)`. If `Lambda < tau` decide `y1`, if `Lambda > tau` decide `y0`.
+- **Threshold:** `tau_B = (lambda11 - lambda01)/(lambda00 - lambda10) * (1 - pi0)/pi0`, and `tau_MAP = (1 - pi0)/pi0`.
+- **Risk (zero-one, binary):** `R = pi0 P_FA + (1 - pi0)(1 - P_D)`.
+- **Exam recipe:** Lambda(x), then tau, then region, then integrate for `P_FA` and `P_D`, then risk.
