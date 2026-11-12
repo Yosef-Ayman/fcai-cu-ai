@@ -5,6 +5,8 @@ import { Quiz } from "@/components/quiz";
 import type { Metadata } from "next";
 import { getLecture } from "@/lib/content";
 import remarkGfm from "remark-gfm";
+import rehypeKatex from "rehype-katex";
+import remarkMath from "remark-math";
 
 // العنوان نفسه بقى لينك #id تقدر تنسخه
 const components = {
@@ -52,7 +54,12 @@ export default async function LecturePage({
       <MDXRemote
         source={lecture.content}
         components={components}
-        options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] } }}
+        options={{
+          mdxOptions: {
+            remarkPlugins: [remarkGfm, remarkMath],
+            rehypePlugins: [rehypeSlug, rehypeKatex],
+          },
+        }}
       />
       {lecture.quiz.length > 0 && <Quiz questions={lecture.quiz} />}
     </article>
