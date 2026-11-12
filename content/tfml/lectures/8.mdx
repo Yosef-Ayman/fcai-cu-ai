@@ -1,0 +1,391 @@
+---
+title: "Lecture 8: Non-Parametric Models"
+description: "Estimating p(x | y) directly from the training set: window methods, Parzen windows and kernel functions, Gaussian kernels, k_n-nearest-neighbor estimation, the kNN classifier and why it is a MAP classifier, and metric distances."
+quiz:
+  - q: "Non-parametric methods estimate p(x | y) by:"
+    options: ["Assuming a Gaussian and fitting θ by ML", "Working directly from the training dataset S", "Maximizing the auxiliary function Q", "Integrating out the hidden variable k"]
+    answer: 2
+    explain: "Non-parametric methods make no assumption about the functional form: p(x | y) is estimated directly from the training samples of class y."
+  - q: "In 1D, 2D and 3D respectively, the window size h is the window's:"
+    options: ["Width, height, depth", "Length, area, volume", "Radius, diameter, volume", "Mean, variance, covariance"]
+    answer: 2
+    explain: "The window size is its length in 1D, its area in 2D and its volume in 3D, and so on in higher dimensions."
+  - q: "In the window estimate p̂(x | y) = k / (n h), the quantity n is:"
+    options: ["The number of samples inside the window", "The window size", "The total number of training samples", "The number of classes"]
+    answer: 3
+    explain: "k counts the training samples that fall inside the window, h is the window size, and n is the total number of training samples."
+  - q: "In the Parzen window method:"
+    options: ["h is constant and k is variable, k = k(x)", "k is constant and h is variable, h = h(x)", "Both h and k are constant", "Both h and k are variable"]
+    answer: 1
+    explain: "Parzen fixes the window size h and lets the count k vary from point to point: k = k(x). The k_n-nearest-neighbor method does the opposite."
+  - q: "In the k_n-nearest-neighbor method:"
+    options: ["h is constant and k is variable", "k is constant and h is variable, h = h(x)", "Both are constant", "Neither is used"]
+    answer: 2
+    explain: "k_n-NN fixes the number of neighbors k and grows the window h(x) until it just contains them. That is why h depends on x."
+  - q: "For S = {1, 2, 3, 10, 11, 20} with Parzen windows and h = 3, the estimate at x = 2.5 is:"
+    options: ["1/6", "1/18", "1/24", "1/2"]
+    answer: 1
+    explain: "The window [1, 4] contains the samples 1, 2, 3, so k = 3 and p̂ = k/(nh) = 3/(6·3) = 1/6."
+  - q: "For the same dataset with Parzen windows and h = 3, the estimate at x = 9 is:"
+    options: ["1/6", "1/18", "3/30", "0"]
+    answer: 2
+    explain: "The window [7.5, 10.5] contains only the sample 10, so k = 1 and p̂ = 1/(6·3) = 1/18."
+  - q: "In k_n-nearest-neighbor estimation, the window size is:"
+    options: ["h = the distance to the k-th nearest neighbor", "h = 2 × the distance from x to the k-th nearest neighbor", "h = k/n", "h = the average distance to all samples"]
+    answer: 2
+    explain: "The window is centered on x, so it extends the k-th-neighbor distance on each side: h = 2 × distance(x, k-th nearest neighbor)."
+  - q: "For S = {1, 2, 3, 10, 11, 20} with k_n-NN using k = 3, the estimate at x = 9 is:"
+    options: ["1/6", "1/18", "1/24", "1/12"]
+    answer: 3
+    explain: "Distances from 9 are: 10 at 1, 11 at 2, 3 at 6. The 3rd nearest is at distance 6, so h = 12 and p̂ = 3/(6·12) = 1/24."
+  - q: "Which of the following is NOT a required property of a kernel ψ(x)?"
+    options: ["Area = ∫ ψ(x) dx = 1", "Even symmetric: ψ(x) = ψ(−x)", "Centered about the origin", "ψ(x) ≥ 1 for all x"]
+    answer: 4
+    explain: "A kernel must have unit area, be even symmetric and be centered about the origin. Requiring ψ ≥ 1 would actually violate the unit-area property."
+  - q: "In kernel form, the count of samples in the Parzen window is:"
+    options: ["k = Σ_i ψ((x − x_i)/h)", "k = ψ(x)/h", "k = n h ψ(x)", "k = max_i ψ((x − x_i)/h)"]
+    answer: 1
+    explain: "Each sample contributes a translated, scaled copy ψ((x − x_i)/h) of the kernel, and k is their sum over the m training samples."
+  - q: "The Parzen estimate written with kernels is:"
+    options: ["p̂(x) = (1/(n h)) Σ_i ψ((x − x_i)/h)", "p̂(x) = (1/n) Σ_i ψ(x_i)", "p̂(x) = k h / n", "p̂(x) = ψ((x − x_i)/h)"]
+    answer: 1
+    explain: "p̂_Parzen(x) = (1/(n h)) Σ_i ψ((x − x_i)/h), which is exactly k/(n h) because the sum evaluates to the count k."
+  - q: "The Gaussian kernel used in Parzen estimation (1-D) is:"
+    options: ["ψ(x) = (1/√(2π)) e^(−x²/2)", "ψ(x) = e^(−x²)", "ψ(x) = (1/h) e^(−x)", "ψ(x) = 6(1/4 − x²) only"]
+    answer: 1
+    explain: "ψ(x) = (1/√(2π)) e^(−x²/2), which has unit area, is even and centered. With it, p̂(x | y) = (1/(n h)) Σ_i (1/√(2π)) e^(−(x − x_i)²/(2h²))."
+  - q: "The kNN decision rule for c classes is:"
+    options: ["ŷ(x) = argmax_i K_i", "ŷ(x) = the class of the single nearest neighbor only", "ŷ(x) = argmax_i n_i", "ŷ(x) = argmin_i d(x, x_i)"]
+    answer: 1
+    explain: "Count how many of the k neighbors belong to each class (K_1, …, K_c, with K = K_1 + … + K_c) and pick the class with the maximum count."
+  - q: "kNN is a Bayesian (MAP) classifier because, with the same window h for all classes:"
+    options: ["p(y_i) p(x | y_i) ≅ (n_i/n) · K_i/(n_i h) = K_i/(n h), so the MAP comparison reduces to comparing K_i", "The distances d_i are Gaussian", "k is chosen by cross-validation", "The priors are all equal to 1/c"]
+    answer: 1
+    explain: "With p(y_i) ≅ n_i/n and p(x | y_i) ≅ K_i/(n_i h), the MAP product is K_i/(n h). The factor 1/(n h) is common, so MAP reduces to a majority vote on K_i."
+  - q: "Which is NOT a property of a metric distance d?"
+    options: ["d(x, x) = 0", "d(x, y) = d(y, x)", "d(x, y) + d(y, z) ≥ d(x, z)", "d(x, y) ≥ 1"]
+    answer: 4
+    explain: "A metric needs identity, symmetry and the triangle inequality. There is no lower bound of 1; distances can be 0 or any small positive value."
+  - q: "For x = (2, 1) and y = (5, 5), the city block (p = 1) distance is:"
+    options: ["5", "7", "4", "9"]
+    answer: 2
+    explain: "|5 − 2| + |5 − 1| = 3 + 4 = 7. The Euclidean distance for the same points is √(3² + 4²) = 5."
+  - q: "As p → ∞, the p-norm distance d(x, y) = [Σ |x_i − y_i|^p]^(1/p) becomes:"
+    options: ["The sum of absolute differences", "The Euclidean distance", "max_i |x_i − y_i|", "The average distance"]
+    answer: 3
+    explain: "The limit picks out the largest coordinate difference. For (2,1) and (5,5): d_∞ = max{3, 4} = 4."
+  - q: "For the same two points, the Euclidean (p = 2) distance is:"
+    options: ["4", "5", "7", "√41"]
+    answer: 2
+    explain: "√((5 − 2)² + (5 − 1)²) = √(9 + 16) = √25 = 5."
+---
+
+## 1. Non-Parametric Models
+
+Everything up to now was **parametric**: we assumed a form for the density (a Gaussian, a GMM) with parameters θ, and estimated θ by ML, MAP or EM. **Non-parametric methods** drop that assumption completely: they estimate `p(x | y)` **directly from the training dataset** `S`.
+
+**Setup.** Given a training dataset `S = {x_1, x_2, …, x_m}` belonging to the class y, find an estimate of `p(x | y)` where x is a **test sample** (not necessarily in S).
+
+**Procedure (window-based methods):**
+
+1. Construct a window **centered about x** with **size h**. The size of the window is its **length in 1D**, its **area in 2D**, its **volume in 3D**, and so on.
+2. Count the number of training samples that lie inside the window. Call this count `k`.
+3. Output the estimate:
+
+`p̂(x | y) = k / (n h)`
+
+where `n` is the total number of training samples.
+
+> **Note.** Both `k` and `h` affect the estimation. There are two alternative methods, depending on which one you fix:
+>
+> | Method | h (window size) | k (samples in window) |
+> | --- | --- | --- |
+> | **Parzen window** | constant | variable: `k = k(x)` |
+> | **k_n-nearest-neighbor** | constant `k` | variable: `h = h(x)` |
+
+The counting example on the dataset `S = {2, 3, 4, 10, 11}` (with h = 4 and k = 3) already appeared at the end of Lecture 7 and is fully worked in the [Lecture 7 notes](/tfml/lecture/7) — Section 8. This lecture develops the same idea properly: a formal window function, Gaussian kernels, the kNN classifier, and the distances behind it.
+
+## 2. Worked Example: Parzen Windows
+
+Given `S = {1, 2, 3, 10, 11, 20}` (so `n = 6`), find `p̂_Parzen(x = 2.5)` and `p̂_Parzen(x = 9)`, given that `h = 3`.
+
+**At x = 2.5.** The window `[x − 1.5, x + 1.5] = [1, 4]` contains the samples `1, 2, 3`, so `k = 3`:
+
+`p̂_Parzen(2.5) = k / (n h) = 3 / (6 · 3) = 1/6`
+
+**At x = 9.** The window `[7.5, 10.5]` contains only the sample `10`, so `k = 1`:
+
+`p̂_Parzen(9) = 1 / (6 · 3) = 1/18`
+
+Same `h` in both places, different `k`: that is the Parzen philosophy. The region around 2.5 is dense, so it gets a large estimate; around 9 the data is sparse and the estimate is small.
+
+## 3. The Window (Kernel) Function
+
+Counting samples inside a box is a special case of a more general and smoother idea.
+
+### 3.1 Definition
+
+Let `ψ(x)` be a **kernel window**. The Parzen window centered at a point `x_c` is a **translated and scaled version** of `ψ(x)`:
+
+`ψ( (x − x_c) / h )`
+
+- Translation by `x_c` centers the window on the test point.
+- Division by `h` scales its width.
+
+Each training sample `x_i` contributes one such translated copy, so the count inside the window becomes a **sum of kernel values**:
+
+`k = Σ_{i=1}^{m} ψ( (x − x_i) / h )`
+
+Substituting this into `k/(n h)` gives the estimate in kernel form:
+
+`p̂_Parzen(x) = (1 / (n h)) · Σ_{i=1}^{m} ψ( (x − x_i) / h )`
+
+For the rectangular window of the previous section, `ψ` is 1 inside and 0 outside, so the sum literally counts samples. With a smoother `ψ`, samples near the edge of the window count partially — the estimate becomes a smooth function of x instead of a staircase.
+
+### 3.2 Kernel properties
+
+A function `ψ(x)` qualifies as a kernel if:
+
+1. **Unit area:** `∫_{−∞}^{∞} ψ(x) dx = 1`. This guarantees the estimate integrates to 1 and is a valid density.
+2. **Even symmetric:** `ψ(x) = ψ(−x)`. Distances to the left and right of the center count equally.
+3. **Centered about the origin** (its peak or mass sits at x = 0).
+
+**Example: the quadratic (Epanechnikov-style) kernel** `ψ(x) = 6(1/4 − x²)` on `[−1/2, 1/2]`. Verify the unit-area property:
+
+`∫_{−1/2}^{1/2} (1/4 − x²) dx = [ (1/4)x − (1/3)x³ ]_{−1/2}^{1/2} = 2 · [ 1/8 − 1/24 ] = 2 · 1/12 = 1/6`
+
+and multiplying by the constant 6 gives area 1. ✓
+
+**Example: the Gaussian kernel** `ψ(x) = (1/√(2π)) · e^(−x²/2)` — the standard normal density, which is symmetric, centered, and has unit area by construction.
+
+<svg viewBox="0 0 320 180" role="img" aria-label="Rectangular, triangular and Gaussian kernel shapes" className="mx-auto my-6 w-full max-w-md">
+  <line x1="20" y1="50" x2="140" y2="50" stroke="currentColor" strokeWidth="1.5" />
+  <path d="M50 50 L50 20 L90 20 L90 50" fill="none" stroke="currentColor" strokeWidth="2" />
+  <text x="70" y="70" textAnchor="middle" fontSize="11" fill="currentColor">rectangular</text>
+  <line x1="180" y1="50" x2="300" y2="50" stroke="currentColor" strokeWidth="1.5" />
+  <path d="M200 50 L240 20 L280 50" fill="none" stroke="currentColor" strokeWidth="2" />
+  <text x="240" y="70" textAnchor="middle" fontSize="11" fill="currentColor">triangular / quadratic</text>
+  <line x1="60" y1="160" x2="280" y2="160" stroke="currentColor" strokeWidth="1.5" />
+  <path d="M80 160 C110 158 120 105 170 105 C220 105 230 158 260 160" fill="none" stroke="currentColor" strokeWidth="2" />
+  <text x="170" y="135" fontSize="11" fill="currentColor">ψ(x) = (1/√(2π)) e^(−x²/2)</text>
+  <text x="30" y="163" fontSize="10" fill="currentColor">0</text>
+</svg>
+
+### 3.3 Parzen with Gaussian kernels
+
+Using the Gaussian kernel, each sample contributes a small normal bump of standard deviation h:
+
+`p̂_Parzen(x | y) = (1 / (n h)) · Σ_{i=1}^{m} (1/√(2π)) · e^( −(x − x_i)² / (2 h²) )`
+
+The estimate is a **mixture of n identical Gaussian bumps**, one centered at each training sample — visually, a smoothed histogram.
+
+### 3.4 The multi-dimensional case
+
+In d dimensions the kernel becomes a multivariate function of the vector x, e.g. the d-dimensional standard Gaussian:
+
+`ψ(x) = (1 / (2π)^(d/2)) · e^( −(1/2) xᵀ x )`
+
+and the estimate keeps the same shape `p̂(x) = (1/(n h)) Σ_i ψ((x − x_i)/h)`, with h now interpreted as the window **volume** scale.
+
+## 4. The k_n-Nearest-Neighbor Method
+
+The k_n-NN estimator flips the roles: `k` is **fixed in advance** and the window **grows** until it contains exactly k samples.
+
+`h = 2 × distance from x to the k-th nearest neighbor`
+
+(The factor 2 because the window is centered on x and must reach out to the k-th neighbor on each side.)
+
+**Worked example.** Same dataset `S = {1, 2, 3, 10, 11, 20}`, find `p̂_nn(x = 2.5)` and `p̂_nn(x = 9)` using `k = 3`.
+
+**At x = 2.5.** Distances to the samples: `2 → 0.5`, `3 → 0.5`, `1 → 1.5`, `10 → 7.5`, `11 → 8.5`, `20 → 17.5`. The 3rd nearest neighbor (sample 1) is at distance 1.5, so `h = 3`:
+
+`p̂_nn(2.5) = 3 / (6 · 3) = 1/6`
+
+**At x = 9.** Distances: `10 → 1`, `11 → 2`, `3 → 6`, `2 → 7`, `1 → 8`, `20 → 11`. The 3rd nearest (sample 3) is at distance 6, so `h = 12`:
+
+`p̂_nn(9) = 3 / (6 · 12) = 1/24`
+
+Compare with the Parzen estimates: at x = 2.5 both methods give 1/6 (the same window [1, 4] happens to be needed). At x = 9, Parzen is stuck with the fixed h = 3 (estimate 1/18), while k_n-NN is free to stretch to h = 12 and gets 1/24. In sparse regions k_n-NN widens the window rather than reporting a tiny k with a large, misleading resolution.
+
+<svg viewBox="0 0 340 150" role="img" aria-label="Parzen fixed windows versus a growing k-n-NN window" className="mx-auto my-6 w-full max-w-md">
+  <line x1="20" y1="55" x2="320" y2="55" stroke="currentColor" strokeWidth="1.5" />
+  <g fill="currentColor">
+    <circle cx="60" cy="55" r="3" /><circle cx="80" cy="55" r="3" /><circle cx="100" cy="55" r="3" />
+    <circle cx="210" cy="55" r="3" /><circle cx="230" cy="55" r="3" /><circle cx="290" cy="55" r="3" />
+  </g>
+  <path d="M45 55 L45 35 L115 35 L115 55" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+  <path d="M195 55 L195 35 L235 35 L235 55" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+  <text x="80" y="28" textAnchor="middle" fontSize="10" fill="currentColor">Parzen: h fixed, k varies</text>
+  <line x1="20" y1="125" x2="320" y2="125" stroke="currentColor" strokeWidth="1.5" />
+  <g fill="currentColor">
+    <circle cx="60" cy="125" r="3" /><circle cx="80" cy="125" r="3" /><circle cx="100" cy="125" r="3" />
+    <circle cx="210" cy="125" r="3" /><circle cx="230" cy="125" r="3" /><circle cx="290" cy="125" r="3" />
+  </g>
+  <path d="M55 125 L55 100 L110 100 L110 125" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+  <path d="M150 125 L150 95 L255 95 L255 125" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+  <text x="170" y="88" textAnchor="middle" fontSize="10" fill="currentColor">k_n-NN: k fixed, h grows where data is sparse</text>
+</svg>
+
+## 5. The kNN Classifier
+
+So far we estimated a density. The **k-nearest-neighbor classifier** uses the same window idea to classify directly.
+
+**Setup.** Given a **labeled** dataset `S = { (x^(i), y^(i)) | i = 1, …, m }`, classify a test sample x based on S.
+
+**Idea.** Construct a window centered about x with the **minimum size that covers k neighbors** (the k nearest training samples), then let them vote.
+
+Let the classes be `1, …, c`, and let `K_i` be the number of the k neighbors that belong to class i, so that:
+
+`K = K_1 + K_2 + … + K_c`
+
+**Decision rule:**
+
+`ŷ_kNN(x) = argmax_i K_i`
+
+**Binary case:** decide y1 if `K_1 > K_0`, and y0 otherwise (ties broken by convention).
+
+**Implementation of step 1 (finding the neighbors):**
+
+1. Compute the distance from x to each training sample: `d_i = distance(x, x^(i))`.
+2. Sort the `d_i` in **ascending** order.
+3. Consider only the **first k elements**.
+4. From them compute the per-class counts `K_1, K_2, …, K_c`.
+5. Classify: `ŷ(x) = argmax_i K_i`.
+
+## 6. Why kNN is a Bayesian (MAP) Classifier
+
+This is a classic "show / explain" question: *kNN is a Bayesian (MAP) classifier — how?*
+
+Take a binary problem with a dataset `S` of `n` samples, where `n = n_0 + n_1` (n_0 samples of class y0 and n_1 of class y1), and let a window of size h centered on the test point x contain `K_0` samples of class y0 and `K_1` of class y1.
+
+**Estimate the priors from the whole dataset:**
+
+`p(y_0) ≅ n_0 / n`,  `p(y_1) ≅ n_1 / n`
+
+**Estimate the likelihoods with the window** (the window estimator of Section 1, applied per class):
+
+`p(x | y_0) ≅ K_0 / (n_0 h)`,  `p(x | y_1) ≅ K_1 / (n_1 h)`
+
+**Apply the MAP decision rule** (compare `p(y_i) p(x | y_i)`):
+
+- y0 side: `(n_0 / n) · (K_0 / (n_0 h)) = K_0 / (n h)`
+- y1 side: `(n_1 / n) · (K_1 / (n_1 h)) = K_1 / (n h)`
+
+The factor `1/(n h)` is **the same on both sides** (it is the same window!), so it cancels:
+
+`decide y1  ⟺  K_1 > K_0`
+
+which is **exactly the kNN majority vote** of Section 5. So the naive-looking "count your neighbors and vote" is secretly the MAP classifier with priors and likelihoods estimated non-parametrically from the same data.
+
+## 7. Metric Distances
+
+Everything above needs a notion of "distance" (`d_i = distance(x, x^(i))`). In kNN this is a **metric distance**, satisfying:
+
+1. **Identity:** `d(x, x) = 0`
+2. **Symmetry:** `d(x, y) = d(y, x)`
+3. **Triangle inequality:** `d(x, y) + d(y, z) ≥ d(x, z)`
+
+(The triangle inequality is what makes the "nearest neighbors" intuition geometric: going through y can never be shorter than going directly from x to z.)
+
+### 7.1 The p-norm family
+
+The standard example is the **p-norm distance**:
+
+`d(x, y) = ‖x − y‖_p = [ Σ_{i=1}^{n} |x_i − y_i|^p ]^(1/p)`
+
+| p | Name | Formula |
+| --- | --- | --- |
+| 2 | Euclidean | `√( Σ_i (x_i − y_i)² )` |
+| 1 | city block (Manhattan) | `Σ_i |x_i − y_i|` |
+| ∞ | Chebyshev | `max_i |x_i − y_i|` |
+
+For `p = ∞` take the limit of the p-norm expression: the largest term `max_i |x_i − y_i|^p` dominates the sum, and taking the p-th root leaves exactly `max_i |x_i − y_i|`.
+
+### 7.2 Worked example
+
+Take `x = (2, 1)` and `y = (5, 5)`.
+
+- **Euclidean (p = 2):** `√( (5 − 2)² + (5 − 1)² ) = √(9 + 16) = √25 = 5`
+- **City block (p = 1):** `|5 − 2| + |5 − 1| = 3 + 4 = 7`
+- **Chebyshev (p = ∞):** `max{ |5 − 2|, |5 − 1| } = max{3, 4} = 4`
+
+Notice the ordering `d_∞ ≤ d_2 ≤ d_1` for these points — in general the p-norm decreases as p grows, because larger p discounts all coordinates except the biggest difference. City block always ≥ Euclidean (the straight line is the shortest path), and Chebyshev is the smallest of the three here.
+
+## 8. Practice Exam-Style Questions
+
+The 2025 midterm and Sheets 1–2 stop at the EM question (Midterm Q3, Sheet 2 Q7 — see the [Lecture 7 notes](/tfml/lecture/7)), so there are no posted questions on this topic yet. It is, however, the natural material for a "short question": everything here is a three-line calculation or a short derivation. Below are the lecture's own examples reformulated as exam questions, with solutions.
+
+### Question A: Parzen estimation
+
+Given the i.i.d. dataset `S = {1, 2, 3, 10, 11, 20}` of class y, estimate `p(x | y)` at `x = 2.5` and `x = 9` using a Parzen window with `h = 3`.
+
+**Solution.** Windows are `[1, 4]` (contains 1, 2, 3, so k = 3) and `[7.5, 10.5]` (contains 10, so k = 1), with n = 6:
+
+`p̂(2.5) = 3/(6·3) = 1/6`,  `p̂(9) = 1/(6·3) = 1/18`
+
+### Question B: k_n-NN estimation
+
+Same dataset, estimate at the same points using `k = 3`.
+
+**Solution.** At x = 2.5 the 3rd nearest neighbor is at distance 1.5 → `h = 3` → `p̂ = 3/(6·3) = 1/6`. At x = 9 the 3rd nearest is at distance 6 → `h = 12` → `p̂ = 3/(6·12) = 1/24`.
+
+**Discussion (the part an examiner loves):** why is the k_n-NN estimate at x = 9 *smaller* than the Parzen one, even though k is larger than Parzen's k = 1? Because k_n-NN is honest about the resolution: it reports 3 samples over a window of size 12, while Parzen reports 1 sample pretending the window size 3 is trustworthy in a region with almost no data.
+
+### Question C: "kNN is a Bayesian (MAP) classifier — show how."
+
+**Solution.** Full derivation in Section 6. The one-line answer: with priors `p(y_i) ≅ n_i/n` and likelihoods `p(x | y_i) ≅ K_i/(n_i h)`, the MAP product `p(y_i) p(x | y_i) = K_i/(n h)` cancels the common `1/(n h)`, leaving the majority vote `argmax_i K_i`.
+
+### Question D: Metric distances
+
+For `x = (2, 1)` and `y = (5, 5)`, compute the Euclidean, city-block and Chebyshev distances, and verify the metric properties for the city-block distance.
+
+**Solution.** Euclidean `√25 = 5`, city block `3 + 4 = 7`, Chebyshev `max{3, 4} = 4`. The city-block distance satisfies `d(x, x) = 0` (sum of zeros), symmetry (absolute values commute), and the triangle inequality holds because `|a| + |b| ≥ |a + b|` applied coordinate-wise.
+
+### Question E: Kernel properties
+
+Show that `ψ(x) = 6(1/4 − x²)` on `[−1/2, 1/2]` is a valid kernel.
+
+**Solution.** Area: `∫ (1/4 − x²) dx` over `[−1/2, 1/2]` equals `2 · (1/8 − 1/24) = 1/6`, so `6 · 1/6 = 1`. ✓ Symmetry: `ψ(−x) = ψ(x)` since only `x²` appears. ✓ Centered: peak at x = 0. ✓ (Also ψ ≥ 0 on the support, so the estimate is non-negative.)
+
+## 9. Common Mistakes
+
+- **Forgetting the factor 2 in k_n-NN.** The window is centered on x, so `h = 2 × distance to the k-th neighbor`, not the distance itself. Using the distance alone halves the window and doubles the estimate.
+- **Mixing up who is fixed.** Parzen: h constant, k variable. k_n-NN: k constant, h variable. Almost every written question tests exactly this.
+- **Wrong denominator.** `p̂ = k/(n h)` uses the **total** number of samples n, not the count k, and not m from a different notation. In the kNN-MAP derivation the per-class denominator is `n_i h` for the likelihood and `n` for the prior — keep them straight.
+- **Multiplying instead of canceling in the MAP proof.** The whole point of Section 6 is that `1/(n h)` cancels. If your final comparison still contains h or n, something went wrong.
+- **Treating the kNN vote as a density.** `K_i/(n h)` compares classes through the same window; it is not a valid density by itself and does not need to be.
+- **Using a non-metric "distance"** (e.g. squared Euclidean, or cosine similarity without transformation) in kNN without justification: the neighbor structure and the MAP interpretation rely on the metric properties.
+- **Forgetting to sort** the distances before taking the first k — "the k nearest" is defined by ascending order.
+- **Window size in higher dimensions.** h is length in 1D, **area** in 2D, **volume** in 3D. A question may deliberately use 2D data to test this.
+
+## 10. Quick Revision Summary and Exam Recipe
+
+**Key formulas**
+
+- Window estimate: `p̂(x | y) = k / (n h)` — k samples in the window, n total samples, h window size.
+- Parzen: h constant, `k = k(x)` variable. k_n-NN: k constant, `h = h(x) = 2 × distance to the k-th nearest neighbor`.
+- Kernel form: `p̂_Parzen(x) = (1/(n h)) Σ_i ψ((x − x_i)/h)`, with kernel properties: unit area, even symmetric, centered about the origin.
+- Gaussian kernel: `ψ(x) = (1/√(2π)) e^(−x²/2)`; Parzen with it: `p̂(x | y) = (1/(n h)) Σ_i (1/√(2π)) e^(−(x − x_i)²/(2h²))`; in d dimensions `ψ(x) = (1/(2π)^(d/2)) e^(−(1/2) xᵀx)`.
+- kNN: `ŷ(x) = argmax_i K_i` with `K = K_1 + … + K_c`; implementation = distances → sort → first k → count → vote.
+- MAP proof: `p(y_i) ≅ n_i/n`, `p(x | y_i) ≅ K_i/(n_i h)`, product `= K_i/(n h)` → majority vote.
+- Metric: `d(x,x) = 0`, `d(x,y) = d(y,x)`, `d(x,y) + d(y,z) ≥ d(x,z)`; p-norm: Euclidean (p=2), city block (p=1), `max` (p=∞).
+
+**Recipe for a Parzen / k_n-NN estimation question**
+
+1. Write `p̂(x) = k/(n h)` and identify n (total samples of the class).
+2. Parzen: fix h, window `[x − h/2, x + h/2]`, count k.
+3. k_n-NN: fix k, find the k-th nearest sample, set `h = 2 × d`, the count is k by construction.
+4. State which quantity was fixed and which varied — that comparison is usually part of the marks.
+
+**Recipe for the "kNN is MAP" question**
+
+1. Priors from class proportions: `p(y_i) ≅ n_i/n`.
+2. Likelihoods from the shared window: `p(x | y_i) ≅ K_i/(n_i h)`.
+3. Form the MAP products, watch `n_i` and `h` cancel, conclude `argmax K_i`.
+4. One sentence of interpretation: the vote IS the MAP rule with non-parametric estimates.
+
+**Recipe for a distance question**
+
+1. Write the p-norm formula.
+2. Plug in p = 2 (square, sum, root), p = 1 (sum of absolute differences), p = ∞ (take the max).
+3. If asked about validity as a metric, check the three properties explicitly.
