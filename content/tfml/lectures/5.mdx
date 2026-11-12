@@ -1,0 +1,548 @@
+---
+title: "Lecture 5: Classifier Training & Bayesian Parameter Estimation"
+description: "Training a classifier by estimating the likelihood p(x | y): parametric versus non-parametric models, the Bayesian cost-and-risk framework, the BMMSE and BMMUE/MAP estimators, a first look at maximum likelihood, and the full Bernoulli worked example."
+quiz:
+  - q: "In the generative approach to training a classifier, what is estimated from the data?"
+    options: ["The decision boundary directly", "The likelihood p(x | y) of each class", "The loss function", "The number of classes"]
+    answer: 2
+    explain: "The generative approach estimates the class-conditional likelihoods p(x | y) (together with the priors) and then applies Bayes' rule. Learning the boundary directly is the discriminative approach."
+  - q: "Which type of model needs the training data to be available at testing time?"
+    options: ["Parametric models", "Non-parametric models", "Bayesian estimators", "Maximum-likelihood estimators"]
+    answer: 2
+    explain: "Non-parametric models assume no fixed form for p(x | y), so they keep the training samples and consult them at test time. Parametric models compress the data into a fixed set of parameters."
+  - q: "In Bayesian parameter estimation the parameter θ is treated as:"
+    options: ["A fixed but unknown constant", "A random variable with a prior p(θ)", "A function of the data only", "The sample mean"]
+    answer: 2
+    explain: "Bayesian estimation places a prior distribution p(θ) on the parameter. The non-Bayesian (frequentist) view treats θ as a fixed, deterministic constant."
+  - q: "The Bayesian estimator minimizes:"
+    options: ["The likelihood p(S | θ)", "The expected cost (risk) R(θ̂) = E[C(θ̂(S), θ)]", "The number of parameters", "The prior p(θ)"]
+    answer: 2
+    explain: "The Bayesian estimator is θ̂ = argmin R(θ̂) with R(θ̂) = E[C(θ̂(S), θ)]. Since R is an average of the conditional risk over S, minimizing it is the same as minimizing the conditional risk for every S."
+  - q: "Which cost function produces the BMMSE estimator?"
+    options: ["The uniform error cost", "The absolute error |θ̂ − θ|", "The squared error ‖θ̂ − θ‖²", "The zero-one cost"]
+    answer: 3
+    explain: "BMMSE = Bayesian Minimum Mean Square Error. Minimizing E[‖θ̂ − θ‖² | S] gives the posterior mean E[θ | S]."
+  - q: "The BMMSE estimator equals:"
+    options: ["The posterior mode", "The posterior median", "The posterior mean E[θ | S]", "The maximum-likelihood estimate"]
+    answer: 3
+    explain: "Setting the gradient of E[‖θ̂ − θ‖² | S] to zero gives E[θ̂ − θ | S] = 0, so θ̂ = E[θ | S], the mean of the posterior."
+  - q: "Which cost function leads to the MAP estimator?"
+    options: ["Squared error", "Absolute error", "Uniform error", "Quadratic loss"]
+    answer: 3
+    explain: "The uniform error cost C = 1 − δ_ε(θ̂ − θ) gives E[C | S] ≈ 1 − p(θ̂ | S), whose minimizer is the posterior mode. In the limit ε → 0 this is the MAP estimator."
+  - q: "The MAP estimator is:"
+    options: ["argmax p(θ) p(S | θ)", "argmax p(S | θ)", "E[θ | S]", "The sample mean"]
+    answer: 1
+    explain: "MAP maximizes the posterior p(θ | S) ∝ p(θ) p(S | θ), equivalently ln p(θ) + ln p(S | θ). Dropping the prior term ln p(θ) leaves the ML estimator."
+  - q: "The maximum-likelihood (ML) estimator maximizes:"
+    options: ["The posterior p(θ | S)", "The likelihood p(S | θ)", "The risk R(θ̂)", "The prior p(θ)"]
+    answer: 2
+    explain: "ML is the non-Bayesian estimator: θ̂_ML = argmax p(S | θ) = argmax Σ_i ln p(x_i | θ). It uses no prior."
+  - q: "In the Bernoulli worked example with prior p(θ) = 1 on [0,1] and S = {0,1,0,0,1}, the MAP and ML estimates are:"
+    options: ["4/7", "3/5", "1/2", "2/3"]
+    answer: 2
+    explain: "Because the prior is uniform, ln p(θ) is constant, so MAP = ML. The log-likelihood 3 ln θ + 2 ln(1 − θ) is maximized at θ = 3/5."
+  - q: "For the same Bernoulli example, the BMMSE estimate is:"
+    options: ["3/5", "1/2", "4/7", "2/3"]
+    answer: 3
+    explain: "BMMSE is the posterior mean: (∫(θ⁴ − 2θ⁵ + θ⁶)dθ)/(∫(θ³ − 2θ⁴ + θ⁵)dθ) = (1/105)/(1/60) = 4/7 ≈ 0.571, pulled toward 0.5 by the prior."
+  - q: "The Euclidean (L2) norm of the vector (3, 4) is:"
+    options: ["5", "7", "12", "25"]
+    answer: 1
+    explain: "‖x‖₂ = √(3² + 4²) = √25 = 5. The L1 norm would be |3| + |4| = 7."
+  - q: "If θ is a scalar and the cost is the absolute error |θ̂ − θ|, the optimal Bayesian estimator is:"
+    options: ["The posterior mean", "The posterior median", "The posterior mode", "The prior mean"]
+    answer: 2
+    explain: "The absolute-error (L1) cost is minimized by the posterior median (BMMAE). Squared error gives the mean; uniform error gives the mode (MAP)."
+  - q: "Why does the conditional risk appear in the Bayesian estimator?"
+    options: ["Because p(S) is always zero", "Because R(θ̂) = ∫ p(S) E[C(θ̂(S), θ) | S] dS and p(S) ≥ 0, so minimizing the conditional risk for each S minimizes R", "Because the prior is uniform", "Because θ is deterministic"]
+    answer: 2
+    explain: "Factoring p(S, θ) = p(S) p(θ | S) turns the risk into an average over S of the conditional risk. Since p(S) ≥ 0, the θ̂(S) that minimizes the conditional risk for every S also minimizes R."
+---
+
+## Big Picture
+
+Lectures 2 to 4 assumed that the class-conditional densities $p(x \mid y)$ and the priors $\pi_y$ were known. In a real project they are not: we only have a **dataset**. This lecture starts the study of **training by parameter estimation**, which answers the question every classifier depends on: *where do the likelihoods come from?*
+
+There are two broad families of training methods:
+
+- **Generative.** Estimate the likelihood $p(x \mid y)$ (or the joint $p(x, y)$) from the data, then plug it into Bayes' rule. This lecture and the next belong here.
+- **Discriminative.** Skip the densities altogether and learn the decision boundary directly. This is a separate family and is not the subject of this lecture.
+
+Inside the generative family there is a second split, by *what we assume about the shape* of the density:
+
+- **Parametric.** We assume a form, for example a Gaussian, and estimate a small parameter vector $\theta$.
+- **Non-parametric.** We assume no form and keep the training data to use it at test time (Lecture 8).
+
+Finally, there are two philosophies for *how* to estimate $\theta$ from data, and the whole lecture is organized around them:
+
+- **Bayesian.** $\theta$ is a **random variable** with a prior $p(\theta)$. Estimators come from a cost-and-risk framework, giving the BMMSE, BMMUE and MAP estimators.
+- **Non-Bayesian.** $\theta$ is a fixed, unknown constant. The estimator is maximum likelihood (ML).
+
+By the end you should be able to derive each estimator from its cost function, and to run the three estimators side by side on a small dataset.
+
+## Conventions Used in This Course
+
+The notation is close to the previous lectures. The new symbols are the estimation ones.
+
+| Symbol | Meaning |
+| --- | --- |
+| $x$ | a feature vector of length $n$ |
+| $y$ | the class label |
+| $S = \{x_1, \dots, x_m\}$ | an i.i.d. dataset of $m$ samples |
+| $m$ | the number of samples (the sample complexity) |
+| $\theta$ | the parameter vector of the model, $p(x \mid y) = p(x \mid \theta_y) = p(x \mid \theta)$ |
+| $\hat{\theta}(S)$ | an **estimator**: a rule that maps the dataset to a parameter value |
+| $p(\theta)$ | the **prior** on $\theta$ (Bayesian view only) |
+| $p(S \mid \theta)$ | the **likelihood** of the dataset |
+| $p(\theta \mid S)$ | the **posterior**, $p(\theta \mid S) \propto p(\theta) p(S \mid \theta)$ |
+| $E[\cdot]$ | expectation, and $\nabla_{\hat{\theta}}$ the gradient with respect to $\hat{\theta}$ |
+
+A small mnemonic that the reference uses: in a density such as $p(x \mid \theta)$, the symbol **before** the bar ($x$) is what we observe, and the symbol **after** the bar ($\theta$) is what we want to know.
+
+## Classifier Training Approaches (Generative)
+
+The generative approach is based on the estimation of the **likelihood functions** $p(x \mid y)$. Two kinds of model live here.
+
+### Parametric models
+
+The **shape (form) of the distribution is assumed** in advance, for example a Gaussian with parameters $\mu$ and covariance $C$. Training then means estimating the small number of parameters $\theta$ from the data. The dataset can be thrown away after training, because everything is summarized by $\theta$.
+
+### Non-parametric models
+
+The form of the distribution is **initially unknown**. There is no fixed formula, so the training samples themselves must be kept and consulted at testing time. Kernel methods and nearest-neighbour rules (Lecture 8) are the standard examples.
+
+<svg viewBox="0 0 340 200" role="img" aria-label="Two families of classifier training: generative and discriminative; the generative family splits into parametric and non-parametric models" className="mx-auto my-6 w-full max-w-lg">
+  <rect x="110" y="10" width="120" height="30" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <text x="170" y="30" textAnchor="middle" fontSize="11" fill="currentColor">Training approaches</text>
+  <line x1="170" y1="40" x2="90" y2="70" stroke="currentColor" strokeWidth="1.2" />
+  <line x1="170" y1="40" x2="250" y2="70" stroke="currentColor" strokeWidth="1.2" />
+  <rect x="30" y="70" width="120" height="30" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <text x="90" y="90" textAnchor="middle" fontSize="11" fill="currentColor">Generative</text>
+  <rect x="190" y="70" width="120" height="30" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <text x="250" y="90" textAnchor="middle" fontSize="11" fill="currentColor">Discriminative</text>
+  <line x1="90" y1="100" x2="55" y2="130" stroke="currentColor" strokeWidth="1.2" />
+  <line x1="90" y1="100" x2="125" y2="130" stroke="currentColor" strokeWidth="1.2" />
+  <rect x="5" y="130" width="100" height="48" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <text x="55" y="150" textAnchor="middle" fontSize="10" fill="currentColor">Parametric</text>
+  <text x="55" y="166" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.7">shape assumed</text>
+  <rect x="125" y="130" width="110" height="48" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <text x="180" y="150" textAnchor="middle" fontSize="10" fill="currentColor">Non-parametric</text>
+  <text x="180" y="166" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.7">data at test time</text>
+</svg>
+
+This lecture develops the **parametric** branch, and within it the **Bayesian** estimators first, then a first look at the non-Bayesian maximum-likelihood estimator.
+
+## Parametric Model Estimation
+
+Assume that the class dependence is entirely carried by a parameter vector:
+
+$$
+p(x \mid y) = p(x \mid \theta_y) = p(x \mid \theta).
+$$
+
+**Example (Gaussian model).** If $x$ has length $n$, the parameters are the mean vector and the covariance matrix:
+
+$$
+\theta = \begin{bmatrix} \mu \\ C \end{bmatrix}, \qquad
+p(x \mid \theta) = \frac{1}{(2\pi)^{n/2}\,\lvert C \rvert^{1/2}}
+\exp\!\left[-\frac{1}{2}(x - \mu)^{\top} C^{-1} (x - \mu)\right],
+$$
+
+where $\mu$ is $n \times 1$ and $C$ is $n \times n$.
+
+### The parameter estimation problem
+
+- **Given:** an i.i.d. dataset $S = \{x_1, x_2, \dots, x_m\}$ of samples from the distribution $p(x \mid \theta)$ that models some class $y$.
+- **Required:** an estimate $\hat{\theta}(S)$ of $\theta$ based on $S$.
+
+The two estimation philosophies differ only in what they assume about $\theta$:
+
+<svg viewBox="0 0 340 150" role="img" aria-label="Bayesian estimation combines a prior p(theta) with the likelihood p(S given theta) to form the posterior, from which the mean, median and mode estimators are read off" className="mx-auto my-6 w-full max-w-lg">
+  <rect x="10" y="18" width="92" height="34" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <text x="56" y="39" textAnchor="middle" fontSize="11" fill="currentColor">prior p(θ)</text>
+  <rect x="10" y="90" width="92" height="34" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <text x="56" y="111" textAnchor="middle" fontSize="11" fill="currentColor">likelihood p(S|θ)</text>
+  <text x="118" y="75" textAnchor="middle" fontSize="10" fill="currentColor" opacity="0.8">Bayes</text>
+  <line x1="104" y1="35" x2="196" y2="62" stroke="currentColor" strokeWidth="1.2" />
+  <line x1="104" y1="107" x2="196" y2="82" stroke="currentColor" strokeWidth="1.2" />
+  <rect x="198" y="55" width="120" height="34" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  <text x="258" y="76" textAnchor="middle" fontSize="11" fill="currentColor">posterior p(θ|S)</text>
+  <line x1="258" y1="89" x2="258" y2="110" stroke="currentColor" strokeWidth="1.2" />
+  <text x="258" y="128" textAnchor="middle" fontSize="10" fill="currentColor">mean · median · mode</text>
+</svg>
+
+## The Idea of Bayesian Estimators
+
+In the Bayesian view, $\theta$ is a **random variable** with a prior distribution $p(\theta)$. We measure how wrong an estimate is by the **estimation error**
+
+$$
+e = \hat{\theta} - \theta,
+$$
+
+and we pay a **cost** $C(\hat{\theta}, \theta)$ that grows with the error. Three cost functions are used in this course.
+
+### 1. Square of the error
+
+In one dimension, $C(\hat{\theta}, \theta) = (\hat{\theta} - \theta)^2$; in $n$ dimensions, the squared Euclidean (L2) norm,
+
+$$
+C(\hat{\theta}, \theta) = \lVert \hat{\theta} - \theta \rVert_2^2.
+$$
+
+The general $L_p$ norm is
+
+$$
+\lVert v \rVert_p = \left[\sum_{i=1}^{n} \lvert v[i] \rvert^{p}\right]^{1/p}.
+$$
+
+For example, for $v = (3, 4)$, $\lVert v \rVert_2 = \sqrt{3^2 + 4^2} = 5$ and $\lVert v \rVert_1 = 3 + 4 = 7$.
+
+### 2. Absolute error
+
+In one dimension, $C(\hat{\theta}, \theta) = \lvert \hat{\theta} - \theta \rvert$; in $n$ dimensions, the L1 norm,
+
+$$
+C(\hat{\theta}, \theta) = \lVert \hat{\theta} - \theta \rVert_1 = \sum_{i=1}^{n} \lvert \hat{\theta}[i] - \theta[i] \rvert.
+$$
+
+### 3. Uniform error
+
+$$
+C(\hat{\theta}, \theta) = \begin{cases} 0 & \lvert \hat{\theta} - \theta \rvert < \epsilon \\[2pt] 1 & \text{otherwise.}\end{cases}
+$$
+
+This cost does not care *how far* the estimate is from the truth, only whether it is close enough.
+
+<svg viewBox="0 0 360 130" role="img" aria-label="Shapes of the three cost functions: a parabola for squared error, a V for absolute error, and a rectangular well for uniform error" className="mx-auto my-6 w-full max-w-lg">
+  <line x1="15" y1="100" x2="345" y2="100" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+  <path d="M25 25 Q65 145 105 25" fill="none" stroke="currentColor" strokeWidth="2" />
+  <text x="65" y="120" textAnchor="middle" fontSize="10" fill="currentColor">squared</text>
+  <path d="M145 25 L185 95 L225 25" fill="none" stroke="currentColor" strokeWidth="2" />
+  <text x="185" y="120" textAnchor="middle" fontSize="10" fill="currentColor">absolute</text>
+  <path d="M265 25 L285 25 L285 95 L305 95 L305 25 L325 25" fill="none" stroke="currentColor" strokeWidth="2" />
+  <text x="295" y="120" textAnchor="middle" fontSize="10" fill="currentColor">uniform</text>
+</svg>
+
+## Error Risk and the Bayesian Estimator
+
+Because $\theta$ is random and the data is random, the cost is random too. Its average is the **error risk**:
+
+$$
+R(\hat{\theta}) = E\big[C(\hat{\theta}(S), \theta)\big] = \int_S \int_\theta C(\hat{\theta}(S), \theta)\, p(S, \theta)\, d\theta\, dS.
+$$
+
+Now factor the joint density as $p(S, \theta) = p(S)\, p(\theta \mid S)$:
+
+$$
+R(\hat{\theta}) = \int_S p(S)\left[\int_\theta C(\hat{\theta}(S), \theta)\, p(\theta \mid S)\, d\theta\right] dS = \int_S p(S)\, \underbrace{E\big[C(\hat{\theta}(S), \theta) \mid S\big]}_{\text{conditional risk}} dS.
+$$
+
+The inner bracket is the **conditional risk**, the average cost given the particular dataset $S$.
+
+> **Exam note.** Because $p(S) \ge 0$, minimizing the risk $R$ is the same as minimizing the conditional risk **pointwise**, for every $S$. This is why the estimator only needs to optimize the inner expectation.
+
+The **Bayesian estimator** is the minimizer of the risk:
+
+$$
+\hat{\theta}^* = \hat{\theta}_B = \arg\min_{\hat{\theta}} R(\hat{\theta}), \qquad\text{and for every } S,\qquad \hat{\theta}^*(S) = \arg\min_{\hat{\theta}(S)} E\big[C(\hat{\theta}(S), \theta) \mid S\big].
+$$
+
+Different cost functions give different minimizers, and those are the named estimators of the next section.
+
+## Common Bayesian Estimators
+
+### 5.1 Bayesian Minimum Mean Square Error (BMMSE)
+
+Take the squared-error cost. The estimator minimizes the conditional mean square error:
+
+$$
+\hat{\theta}_{\text{BMMSE}}(S) = \arg\min_{\hat{\theta}} E\!\left[\lVert \hat{\theta} - \theta \rVert_2^2 \mid S\right].
+$$
+
+Set the gradient with respect to $\hat{\theta}$ to zero, and pull the gradient inside the expectation (it is a linear operator):
+
+$$
+\nabla_{\hat{\theta}} E\!\left[\lVert \hat{\theta} - \theta \rVert_2^2 \mid S\right] = 0
+\;\Longrightarrow\;
+E\!\left[2(\hat{\theta} - \theta) \mid S\right] = 0
+\;\Longrightarrow\;
+E[\hat{\theta} \mid S] = E[\theta \mid S].
+$$
+
+Since $\hat{\theta}(S)$ is a constant once $S$ is fixed, $E[\hat{\theta} \mid S] = \hat{\theta}(S)$, and we get the classic result:
+
+$$
+\boxed{\;\hat{\theta}_{\text{BMMSE}}(S) = E[\theta \mid S]\;}
+$$
+
+The BMMSE estimator is the **conditional mean** of $\theta$ given the data, i.e. the **mean of the posterior**:
+
+$$
+\hat{\theta}_{\text{BMMSE}}(S) = \int_\theta \theta\, p(\theta \mid S)\, d\theta
+= \frac{\int_\theta \theta\, p(\theta)\, p(S \mid \theta)\, d\theta}{\int_\theta p(\theta)\, p(S \mid \theta)\, d\theta}.
+$$
+
+### 5.2 Bayesian Minimum Mean Uniform Error (BMMUE) and MAP
+
+Now take the uniform-error cost, written with an indicator (a "window") $\delta_\epsilon$ that is $1$ when $\lvert \hat{\theta} - \theta \rvert < \epsilon$ and $0$ otherwise:
+
+$$
+C(\hat{\theta}, \theta) = 1 - \delta_\epsilon(\hat{\theta} - \theta).
+$$
+
+Minimize the conditional cost:
+
+$$
+\hat{\theta}_{\text{BMMUE}}(S) = \arg\min_{\hat{\theta}} E[1 - \delta_\epsilon(\hat{\theta} - \theta) \mid S]
+= \arg\min_{\hat{\theta}} \left(1 - \int_\theta \delta_\epsilon(\hat{\theta} - \theta)\, p(\theta \mid S)\, d\theta\right).
+$$
+
+For small $\epsilon$, the integral is approximately the posterior density at $\hat{\theta}$, so
+
+$$
+\hat{\theta}_{\text{BMMUE}}(S) \approx \arg\min_{\hat{\theta}} \big(1 - p(\hat{\theta} \mid S)\big) = \arg\max_{\hat{\theta}} p(\hat{\theta} \mid S).
+$$
+
+In the limit $\epsilon \to 0$ this is the **Maximum A Posteriori (MAP)** estimator:
+
+$$
+\boxed{\;\hat{\theta}_{\text{MAP}}(S) = \arg\max_\theta p(\theta \mid S) = \arg\max_\theta \big[p(\theta)\, p(S \mid \theta)\big] = \arg\max_\theta \big[\ln p(\theta) + \ln p(S \mid \theta)\big]\;}
+$$
+
+The uniform cost only rewards being close, so its minimizer sits at the **highest point** of the posterior: the **mode**.
+
+Because the samples in $S$ are i.i.d., the likelihood factorizes and its log becomes a sum:
+
+$$
+p(S \mid \theta) = \prod_{i=1}^{m} p(x_i \mid \theta)
+\;\Longrightarrow\;
+\ln p(S \mid \theta) = \sum_{i=1}^{m} \ln p(x_i \mid \theta).
+$$
+
+> **Exam note.** The three Bayesian estimators are read straight off the posterior: **mean → BMMSE**, **median → BMMAE**, **mode → BMMUE/MAP**. The median case (absolute-error cost) is summarized in the next lecture.
+
+<svg viewBox="0 0 300 140" role="img" aria-label="A right-skewed posterior density with vertical lines marking the mode, the median and the mean from left to right" className="mx-auto my-6 w-full max-w-md">
+  <line x1="15" y1="120" x2="290" y2="120" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+  <path d="M20 120 C40 118 55 40 85 35 C110 32 122 72 152 92 C192 118 250 119 288 120" fill="none" stroke="currentColor" strokeWidth="2.2" />
+  <line x1="85" y1="35" x2="85" y2="120" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+  <line x1="112" y1="55" x2="112" y2="120" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+  <line x1="150" y1="90" x2="150" y2="120" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+  <text x="85" y="134" textAnchor="middle" fontSize="10" fill="currentColor">mode</text>
+  <text x="112" y="134" textAnchor="middle" fontSize="10" fill="currentColor">median</text>
+  <text x="150" y="134" textAnchor="middle" fontSize="10" fill="currentColor">mean</text>
+  <text x="235" y="70" fontSize="10" fill="currentColor" opacity="0.8">posterior p(θ|S)</text>
+</svg>
+
+## Non-Bayesian Estimators: Maximum Likelihood (Preview)
+
+In the non-Bayesian view, $\theta$ is a **deterministic** unknown constant and there is **no prior** $p(\theta)$. Estimation is based on the likelihood alone:
+
+$$
+\boxed{\;\hat{\theta}_{\text{ML}}(S) = \arg\max_\theta p(S \mid \theta) = \arg\max_\theta \ln p(S \mid \theta) = \arg\max_\theta \sum_{i=1}^{m} \ln p(x_i \mid \theta)\;}
+$$
+
+Comparing the two philosophies:
+
+- **MAP** maximizes $\ln p(\theta) + \ln p(S \mid \theta)$; **ML** maximizes only $\ln p(S \mid \theta)$.
+- ML is therefore the special case of MAP with a **flat (uniform) prior**, for which $\ln p(\theta)$ is constant.
+- The prior in MAP acts like extra "pseudo-data" that shrinks the estimate, which is exactly what the Bernoulli example below shows.
+
+Lecture 6 develops ML in full, including the Gaussian case and the unbiased variance estimator.
+
+## Worked Example: The Bernoulli Distribution
+
+This is the worked example of the lecture notes, and it runs all three estimators side by side.
+
+**Given.** A Bernoulli-like model on a single binary feature,
+
+$$
+p(x \mid \theta) = \begin{cases} \theta & x = 0 \\ 1 - \theta & x = 1,\end{cases}
+\qquad
+p(\theta) = \begin{cases} 1 & 0 \le \theta \le 1 \\ 0 & \text{otherwise,}\end{cases}
+$$
+
+and the dataset $S = \{0, 1, 0, 0, 1\}$, so $m = 5$ with **three zeros and two ones**.
+
+**The likelihood of the dataset.** Because the samples are i.i.d., multiply the per-sample densities (three factors of $\theta$, two of $1 - \theta$):
+
+$$
+p(S \mid \theta) = \prod_{i=1}^{m} p(x_i \mid \theta) = \theta^3 (1 - \theta)^2 = \theta^3 (1 - 2\theta + \theta^2) = \theta^3 - 2\theta^4 + \theta^5.
+$$
+
+### 1. The BMMSE estimate
+
+Apply the posterior-mean formula with $p(\theta) = 1$ on $[0, 1]$:
+
+$$
+\hat{\theta}_{\text{BMMSE}}(S)
+= \frac{\int_0^1 \theta\, p(\theta)\, p(S \mid \theta)\, d\theta}{\int_0^1 p(\theta)\, p(S \mid \theta)\, d\theta}
+= \frac{\int_0^1 \left(\theta^4 - 2\theta^5 + \theta^6\right) d\theta}{\int_0^1 \left(\theta^3 - 2\theta^4 + \theta^5\right) d\theta}.
+$$
+
+Integrate term by term:
+
+$$
+\hat{\theta}_{\text{BMMSE}}(S)
+= \frac{\left[\frac{\theta^5}{5} - 2\frac{\theta^6}{6} + \frac{\theta^7}{7}\right]_0^1}{\left[\frac{\theta^4}{4} - 2\frac{\theta^5}{5} + \frac{\theta^6}{6}\right]_0^1}
+= \frac{\frac{1}{5} - \frac{1}{3} + \frac{1}{7}}{\frac{1}{4} - \frac{2}{5} + \frac{1}{6}}.
+$$
+
+Put each fraction over a common denominator:
+
+$$
+\text{numerator} = \frac{21 - 35 + 15}{105} = \frac{1}{105}, \qquad
+\text{denominator} = \frac{15 - 24 + 10}{60} = \frac{1}{60},
+$$
+
+$$
+\boxed{\;\hat{\theta}_{\text{BMMSE}}(S) = \frac{1/105}{1/60} = \frac{60}{105} = \frac{4}{7} \approx 0.571.\;}
+$$
+
+### 2. The MAP and ML estimates
+
+The prior is uniform, so $\ln p(\theta) = 0$ on $[0, 1]$, and MAP and ML share the same objective:
+
+$$
+\hat{\theta}_{\text{MAP}}(S) = \arg\max_\theta \big[\ln p(\theta) + \ln p(S \mid \theta)\big] = \arg\max_\theta \ln p(S \mid \theta) = \hat{\theta}_{\text{ML}}(S).
+$$
+
+Write the log-likelihood and differentiate:
+
+$$
+\ln p(S \mid \theta) = 3 \ln \theta + 2 \ln(1 - \theta),
+$$
+
+$$
+\frac{\partial}{\partial \theta}\big[3 \ln \theta + 2 \ln(1 - \theta)\big] = 0
+\;\Longrightarrow\;
+\frac{3}{\theta} - \frac{2}{1 - \theta} = 0
+\;\Longrightarrow\;
+3(1 - \theta) = 2\theta
+\;\Longrightarrow\;
+\boxed{\;\hat{\theta} = \frac{3}{5} = 0.6.\;}
+$$
+
+### Reading the answer
+
+- The ML/MAP estimate $0.6$ is the **empirical fraction of zeros**, $3/5$: exactly what the data says.
+- The BMMSE estimate $0.571$ is pulled **toward $0.5$**, the mean of the uniform prior. The prior adds "soft" information, so the Bayesian estimate is more conservative.
+- In general, with a uniform prior (a $\text{Beta}(1,1)$) and $a$ zeros and $b$ ones, the posterior is $\text{Beta}(a+1, b+1)$, whose mean is $(a+1)/(a+b+2)$ and whose mode is $a/(a+b)$. Here $(3+1)/(5+2) = 4/7$ and $3/5$, matching the two boxed answers.
+
+> **Exam note.** A frequent short question is "why are MAP and ML equal here?". The answer is one sentence: *because the prior is uniform, so $\ln p(\theta)$ is constant and drops out of the maximization.*
+
+## Related Exam Questions
+
+These come from Sheet 2 and the 2025 midterm. The posted exams are ML-heavy, so several of the questions below are ML questions that also serve as the preview of Lecture 6. Try each before reading the solution.
+
+### Sheet 2 Question 4 (binary data, ML)
+
+*Given i.i.d. binary data with $\Pr(x = 1) = \theta$, and $m$ samples of which $k$ are ones, find $\hat{\theta}_{\text{ML}}$.*
+
+The likelihood counts the ones and zeros:
+
+$$
+L(\theta) = \theta^{k}(1 - \theta)^{m-k}, \qquad
+\ln L(\theta) = k \ln \theta + (m - k)\ln(1 - \theta).
+$$
+
+Differentiate and set to zero:
+
+$$
+\frac{k}{\theta} - \frac{m - k}{1 - \theta} = 0
+\;\Longrightarrow\;
+k(1 - \theta) = (m - k)\theta
+\;\Longrightarrow\;
+\boxed{\;\hat{\theta}_{\text{ML}} = \frac{k}{m}.\;}
+$$
+
+This is the same computation as the Bernoulli example's ML part: the ML estimate is the observed frequency of ones.
+
+### Sheet 2 Question 1 (exponential, ML)
+
+*Given $p(x \mid \theta) = \theta e^{-\theta x}$ for $x \ge 0$, find $\hat{\theta}_{\text{ML}}$.*
+
+$$
+\ln L(\theta) = \sum_{i=1}^{m}\big[\ln \theta - \theta x_i\big] = m \ln \theta - \theta \sum_{i=1}^{m} x_i,
+$$
+
+$$
+\frac{d \ln L}{d\theta} = \frac{m}{\theta} - \sum_{i=1}^{m} x_i = 0
+\;\Longrightarrow\;
+\boxed{\;\hat{\theta}_{\text{ML}} = \frac{m}{\sum_i x_i} = \frac{1}{\bar{x}}.\;}
+$$
+
+The ML estimate is the reciprocal of the sample mean. (The second derivative $-m/\theta^2 < 0$ confirms a maximum.)
+
+### Midterm 2025 Question 3a (ML and MAP with a prior)
+
+*Given $p(x \mid \theta) = 2\theta x\, e^{-\theta x^2}$ for $x \ge 0$ and $m$ i.i.d. samples, find the ML estimate. Then, with the prior $p(\theta) = 3 e^{-3\theta}$, find the MAP estimate.*
+
+The log-likelihood is $\ln p(x \mid \theta) = \ln 2 + \ln \theta + \ln x - \theta x^2$, so
+
+$$
+\ln L(\theta) = m \ln(2\theta) + \sum_i \ln x_i - \theta \sum_i x_i^2
+\;\Longrightarrow\;
+\frac{d \ln L}{d\theta} = \frac{m}{\theta} - \sum_i x_i^2 = 0
+\;\Longrightarrow\;
+\hat{\theta}_{\text{ML}} = \frac{m}{\sum_i x_i^2}.
+$$
+
+The MAP objective adds the log-prior $\ln 3 - 3\theta$:
+
+$$
+\frac{m}{\theta} - \sum_i x_i^2 - 3 = 0
+\;\Longrightarrow\;
+\boxed{\;\hat{\theta}_{\text{MAP}} = \frac{m}{\sum_i x_i^2 + 3}.\;}
+$$
+
+The prior $3e^{-3\theta}$ behaves like **three extra pseudo-observations** of $x^2$ in the denominator, shrinking the estimate toward zero. The full treatment, together with the EM continuation (Midterm Q3b), is in the [Lecture 7 notes](/tfml/lecture/7).
+
+### AI practice questions (generated for this site)
+
+These are not from the posted materials. They drill the estimator definitions.
+
+**(a) Reading an estimator off the posterior.** Suppose the posterior of a scalar $\theta$ is a $\text{Beta}(\alpha, \beta)$ density, with mean $\alpha/(\alpha+\beta)$ and mode $(\alpha-1)/(\alpha+\beta-2)$. Write down the BMMSE, BMMAE and MAP estimates.
+
+*Solution.* BMMSE is the posterior mean, $\alpha/(\alpha+\beta)$. BMMAE is the posterior median (no closed form in general). MAP is the posterior mode, $(\alpha-1)/(\alpha+\beta-2)$ (for $\alpha, \beta > 1$).
+
+**(b) Uniform prior implies MAP = ML.** Show that if the prior is constant on the range of $\theta$, then MAP and ML coincide.
+
+*Solution.* With $p(\theta) = c$ constant, $\ln p(\theta) = \ln c$ is constant, so
+
+$$
+\hat{\theta}_{\text{MAP}} = \arg\max_\theta \big[\ln c + \ln p(S \mid \theta)\big] = \arg\max_\theta \ln p(S \mid \theta) = \hat{\theta}_{\text{ML}}.
+$$
+
+**(c) Cost-function matching.** Match each cost to its estimator: squared error, absolute error, uniform error.
+
+*Solution.* Squared error → BMMSE (posterior mean); absolute error → BMMAE (posterior median); uniform error → BMMUE/MAP (posterior mode).
+
+## Common Mistakes
+
+- **Forgetting that BMMSE is the mean, not the mode.** The squared-error cost gives $E[\theta \mid S]$. The mode is the MAP estimator, which comes from the uniform cost.
+- **Calling MAP "Bayesian ML".** MAP *is* Bayesian (it uses a prior); it becomes ML only when the prior is flat.
+- **Dropping the $p(\theta)$ factor.** In $\hat{\theta}_{\text{MAP}} = \arg\max p(\theta) p(S \mid \theta)$ the prior multiplies the likelihood; forgetting it silently turns the answer into the ML estimate.
+- **Maximizing the likelihood instead of its log.** For products it is far easier to maximize $\ln p(S \mid \theta) = \sum_i \ln p(x_i \mid \theta)$; the log is monotone, so the maximizer is the same.
+- **Mixing up the estimator and the estimate.** $\hat{\theta}(S)$ is the *rule*; $\hat{\theta}(S)$ evaluated on a concrete $S$ is the *number*.
+- **Sign slip in the Lp norm.** $\lVert v \rVert_2^2 = \sum_i v[i]^2$ (no square root); the norm itself has the square root.
+- **Assuming unbiasedness for free.** ML is not automatically unbiased; the variance estimate in Lecture 6 is a famous counterexample.
+
+## Summary and Exam Recipe
+
+**Key formulas**
+
+- Parametric estimation: $p(x \mid y) = p(x \mid \theta)$; estimate $\hat{\theta}(S)$ from i.i.d. $S$.
+- Risk: $R(\hat{\theta}) = E[C(\hat{\theta}(S), \theta)] = \int_S p(S)\, E[C \mid S]\, dS$; the Bayesian estimator minimizes the conditional risk pointwise.
+- Cost → estimator: squared → **BMMSE** $= E[\theta \mid S]$ (mean); absolute → **BMMAE** (median); uniform → **BMMUE/MAP** (mode).
+- MAP: $\hat{\theta}_{\text{MAP}} = \arg\max_\theta \big[\ln p(\theta) + \sum_i \ln p(x_i \mid \theta)\big]$.
+- ML: $\hat{\theta}_{\text{ML}} = \arg\max_\theta \sum_i \ln p(x_i \mid \theta)$ (MAP with a flat prior).
+- Bernoulli example: BMMSE $= 4/7$, MAP $=$ ML $= 3/5$.
+
+**Recipe for an estimator question**
+
+1. Write the likelihood of the dataset: $p(S \mid \theta) = \prod_i p(x_i \mid \theta)$, then its log.
+2. For **ML**: differentiate $\sum_i \ln p(x_i \mid \theta)$, set to zero, solve, and check the second derivative.
+3. For **MAP**: add $\ln p(\theta)$ to the log-likelihood *before* differentiating. The prior usually shifts the answer by a constant.
+4. For **BMMSE**: compute the posterior mean $\int \theta\, p(\theta) p(S \mid \theta)\, d\theta \big/ \int p(\theta) p(S \mid \theta)\, d\theta$.
+5. State which estimator you used and why (which cost function it corresponds to).
