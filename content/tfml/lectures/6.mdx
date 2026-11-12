@@ -1,0 +1,509 @@
+---
+title: "Lecture 6: Parameter Estimation, Empirical ROC & EM Algorithm"
+description: "A summary of the Bayesian estimators, the Gaussian maximum-likelihood estimates in one and many dimensions with the unbiased variance, the empirical ROC curve built from counts, and the EM algorithm with its auxiliary function and Jensen's inequality."
+quiz:
+  - q: "In the non-Bayesian approach to estimation, the parameter θ is treated as:"
+    options: ["A random variable with a prior", "A deterministic unknown constant", "Equal to the sample mean", "A function of the prior"]
+    answer: 2
+    explain: "Non-Bayesian (frequentist) estimation treats θ as a fixed, unknown constant with no prior. The Bayesian approach makes θ random with a prior p(θ)."
+  - q: "The BMMSE estimator is:"
+    options: ["The posterior mode", "The posterior median", "The posterior mean E[θ | S]", "The prior mean"]
+    answer: 3
+    explain: "The squared-error cost gives the posterior mean, E[θ | S] = ∫ θ p(θ | S) dθ."
+  - q: "The BMMAE (Bayesian minimum mean absolute error) estimator for a scalar θ is:"
+    options: ["The posterior mean", "The posterior median", "The posterior mode", "The largest sample"]
+    answer: 2
+    explain: "The absolute-error cost is minimized by the posterior median, the value θ̂ with ∫_{−∞}^{θ̂} p(θ | S) dθ = 1/2."
+  - q: "The MAP estimator is:"
+    options: ["The posterior mean", "The posterior median", "The posterior mode", "The sample mean"]
+    answer: 3
+    explain: "The uniform-error cost leads to the posterior mode, argmax p(θ | S) = argmax [p(θ) p(S | θ)]."
+  - q: "For a 1-D Gaussian, the maximum-likelihood estimate of the mean is:"
+    options: ["The sample median", "The sample mean (1/m) Σ x_i", "The largest sample", "The prior mean"]
+    answer: 2
+    explain: "Setting ∂l/∂μ = 0 gives Σ(x_i − μ) = 0, so μ̂_ML = (1/m) Σ x_i, the sample mean."
+  - q: "For a 1-D Gaussian, the maximum-likelihood estimate of the variance is:"
+    options: ["(1/m) Σ (x_i − μ̂)²", "(1/(m−1)) Σ (x_i − μ̂)²", "(1/m) Σ x_i²", "The range of the data"]
+    answer: 1
+    explain: "Setting ∂l/∂v = 0 gives v = (1/m) Σ (x_i − μ̂)². The divisor is m, which makes this estimate biased."
+  - q: "The ML variance estimate of a Gaussian is biased because:"
+    options: ["It uses the wrong mean", "It divides by m instead of m − 1", "It assumes a uniform prior", "It ignores the covariance"]
+    answer: 2
+    explain: "Dividing by m underestimates the variance on average. The unbiased estimator divides by m − 1: (1/(m−1)) Σ (x_i − μ̂)²."
+  - q: "For a 1-D Gaussian, the unbiased variance estimator equals:"
+    options: ["(1/(m−1))[Σ x_i² − m μ̂²]", "(1/m)[Σ x_i² − m μ̂²]", "(1/(m+1)) Σ (x_i − μ̂)²", "Σ (x_i − μ̂)²"]
+    answer: 1
+    explain: "The unbiased estimator is (1/(m−1)) Σ (x_i − μ̂)², which simplifies to (1/(m−1))[Σ x_i² − m μ̂²] = (1/(m−1))[Σ x_i² − (1/m)(Σ x_i)²]."
+  - q: "For an n-dimensional Gaussian, the ML estimate of the covariance matrix is:"
+    options: ["(1/m) Σ (x_i − μ̂)(x_i − μ̂)ᵀ", "Σ (x_i − μ̂)(x_i − μ̂)ᵀ", "(1/(m−1)) Σ x_i x_iᵀ", "The identity matrix"]
+    answer: 1
+    explain: "Ĉ_ML = (1/m) Σ (x_i − μ̂)(x_i − μ̂)ᵀ, the average of the outer products of the centered samples."
+  - q: "In this lecture the likelihood ratio is defined as:"
+    options: ["Λ(x) = p(x | y0) / p(x | y1)", "Λ(x) = p(x | y1) / p(x | y0)", "Λ(x) = p(y1) / p(y0)", "Λ(x) = p(x | y1) p(x | y0)"]
+    answer: 2
+    explain: "This lecture uses Λ(x) = p(x | y1) / p(x | y0) and decides y1 when Λ(x) > τ. Note this is the reciprocal of the convention used in Lectures 3 and 4, where Λ(x) = p(x | y0) / p(x | y1) and the null rejection region is Λ < τ."
+  - q: "The empirical probability of false alarm is estimated as:"
+    options: ["n11 / n1", "n10 / n0", "n10 / m", "n11 / m"]
+    answer: 2
+    explain: "P_FA = Pr(ŷ = y1 | y = y0) = n10 / n0, where n10 counts samples with ŷ = y1 and true label y0, and n0 counts all samples whose true label is y0."
+  - q: "The empirical probability of detection is estimated as:"
+    options: ["n10 / n0", "n11 / n1", "n11 / m", "n1 / m"]
+    answer: 2
+    explain: "P_D = Pr(ŷ = y1 | y = y1) = n11 / n1, where n11 counts true detections and n1 counts all samples whose true class is y1."
+  - q: "As the threshold τ increases (so fewer samples are predicted y1), the empirical ROC point moves toward:"
+    options: ["(1, 1)", "(0, 0)", "(0, 1)", "(1, 0)"]
+    answer: 2
+    explain: "Larger τ means a stricter test and fewer positive decisions, so both P_FA and P_D decrease and the point slides toward (0, 0). At τ → ∞ nothing is predicted y1, giving (0, 0)."
+  - q: "The complete-data density in a model with a hidden variable k factorizes as:"
+    options: ["p(x, k | θ) = p(k | θ) + p(x | k, θ)", "p(x, k | θ) = p(k | θ) p(x | k, θ)", "p(x, k | θ) = p(x | θ) p(k | x, θ)", "p(x, k | θ) = p(k) / p(x)"]
+    answer: 2
+    explain: "The chain rule gives p(x, k | θ) = p(k | θ) p(x | k, θ). Marginalizing out k gives p(x | θ) = Σ_k p(x, k | θ)."
+  - q: "Jensen's inequality used to build the EM lower bound states:"
+    options: ["ln E[X] ≥ E[ln X]", "ln E[X] ≤ E[ln X]", "E[ln X] ≥ E[X]", "ln X ≥ E[X]"]
+    answer: 1
+    explain: "Because ln is concave, Jensen gives ln E[X] ≥ E[ln X]. This produces the lower bound ln p(S | θ) ≥ Q(θ; θ^(t)) + constant."
+  - q: "The auxiliary function of EM is:"
+    options: ["Q(θ; θ^(t)) = ln p(S | θ)", "Q(θ; θ^(t)) = E[ln p(S, k | θ) | S, θ^(t)]", "Q(θ; θ^(t)) = p(k | S, θ^(t))", "Q(θ; θ^(t)) = p(S, k | θ)"]
+    answer: 2
+    explain: "Q is the expected complete-data log-likelihood, averaged under the posterior of the hidden variables at the current estimate: Q(θ; θ^(t)) = E[ln p(S, k | θ) | S, θ^(t)]."
+  - q: "A defining property of the EM algorithm is that each iteration:"
+    options: ["Decreases the log-likelihood", "Does not decrease the log-likelihood", "Leaves the log-likelihood unchanged", "Maximizes the risk"]
+    answer: 2
+    explain: "By Jensen's bound, maximizing Q can only increase (never decrease) ln p(S | θ). EM is a monotone hill-climbing method on the likelihood."
+---
+
+## 1. Overview of Parameter Estimation
+
+Training by parameter estimation means the same thing as in Lecture 5, stated compactly:
+
+- **Given:** an i.i.d. dataset $S = \{x_1, x_2, \dots, x_m\}$.
+- **Find:** a parameter estimate $\hat{\theta}(S)$ for the model $p(x \mid y) \approx p(x \mid \theta_y)$.
+
+There are two methods, distinguished by whether $\theta$ carries a prior:
+
+1. **Bayesian methods:** $\theta$ is a random variable with a prior distribution $p(\theta)$. The estimators come from the cost-and-risk framework of Lecture 5.
+2. **Non-Bayesian methods:** $\theta$ is deterministic, with no prior. The estimator is maximum likelihood.
+
+This lecture first collects the Bayesian estimators in one place, then develops the Gaussian maximum-likelihood estimates in detail, then moves to two new topics: the **empirical ROC** and the **EM algorithm** for models with hidden data.
+
+## 2. Summary of the Bayesian Estimators
+
+All three estimators are read off the **posterior** $p(\theta \mid S) \propto p(\theta) p(S \mid \theta)$; each corresponds to a different cost function.
+
+### 2.1 BMMSE — the posterior mean
+
+The squared-error cost gives the mean of the posterior:
+
+$$
+\hat{\theta}_{\text{BMMSE}}(S) = E[\theta \mid S] = \int_\theta \theta\, p(\theta \mid S)\, d\theta
+= \frac{\int_\theta \theta\, p(\theta)\, p(S \mid \theta)\, d\theta}{\int_\theta p(\theta)\, p(S \mid \theta)\, d\theta}.
+$$
+
+### 2.2 BMMAE — the posterior median
+
+The absolute-error cost gives the median of the posterior. For a scalar $\theta$, the median is the value that splits the posterior mass in half:
+
+$$
+\hat{\theta}_{\text{BMMAE}}(S) = \operatorname{median}(\theta \mid S), \qquad
+\int_{-\infty}^{\hat{\theta}_{\text{BMMAE}}} p(\theta \mid S)\, d\theta = \frac{1}{2}.
+$$
+
+### 2.3 BMMUE / MAP — the posterior mode
+
+The uniform-error cost gives the mode of the posterior:
+
+$$
+\hat{\theta}_{\text{MAP}}(S) = \arg\max_\theta p(\theta \mid S) = \arg\max_\theta \big[p(\theta)\, p(S \mid \theta)\big]
+= \arg\max_\theta \left[\ln p(\theta) + \sum_{i=1}^{m} \ln p(x_i \mid \theta)\right].
+$$
+
+> **Exam note.** Mean → BMMSE, median → BMMAE, mode → BMMUE/MAP. The middle one is the new name in this lecture; the other two are from Lecture 5.
+
+## 3. Non-Bayesian Estimators: Maximum Likelihood
+
+With no prior, the estimator maximizes the likelihood of the data:
+
+$$
+\hat{\theta}_{\text{ML}}(S) = \arg\max_\theta p(S \mid \theta) = \arg\max_\theta \ln p(S \mid \theta) = \arg\max_\theta \sum_{i=1}^{m} \ln p(x_i \mid \theta).
+$$
+
+The rest of this section applies this recipe to the Gaussian, in one dimension and then in $n$ dimensions.
+
+### 3.1 The Gaussian classifier: the 1-D case
+
+Write the parameters as $\theta = (\mu, \sigma^2) = (\mu, v)$, so the density is
+
+$$
+p(x \mid \theta) = \frac{1}{\sqrt{2\pi v}}\, \exp\!\left(-\frac{(x - \mu)^2}{2v}\right).
+$$
+
+The per-sample log-likelihood is
+
+$$
+\ln p(x \mid \theta) = -\frac{1}{2}\ln(2\pi) - \frac{1}{2}\ln v - \frac{(x - \mu)^2}{2v},
+$$
+
+and for the dataset the log-likelihood $l(\theta)$ is the sum:
+
+$$
+l(\theta) = \sum_{i=1}^{m} \ln p(x_i \mid \theta)
+= \sum_{i=1}^{m} \left[ -\frac{1}{2}\ln(2\pi) - \frac{1}{2}\ln v - \frac{(x_i - \mu)^2}{2v} \right].
+$$
+
+#### The ML estimate of the mean
+
+Differentiate with respect to $\mu$ (the first two terms do not depend on $\mu$):
+
+$$
+\frac{\partial}{\partial \mu} l(\theta) = \frac{1}{2v}\sum_{i=1}^{m} 2(x_i - \mu) = 0
+\;\Longrightarrow\;
+\sum_{i=1}^{m}(x_i - \mu) = 0
+\;\Longrightarrow\;
+\boxed{\;\hat{\mu}_{\text{ML}}(S) = \frac{1}{m}\sum_{i=1}^{m} x_i.\;}
+$$
+
+The ML estimate of the mean is the **sample mean**.
+
+#### The ML estimate of the variance
+
+Differentiate with respect to $v$:
+
+$$
+\frac{\partial}{\partial v} l(\theta) = \sum_{i=1}^{m}\left[-\frac{1}{2v} + \frac{1}{2v^2}(x_i - \mu)^2\right] = 0
+\;\Longrightarrow\;
+-mv + \sum_{i=1}^{m}(x_i - \mu)^2 = 0,
+$$
+
+$$
+\boxed{\;\hat{\sigma}^2_{\text{ML}}(S) = \frac{1}{m}\sum_{i=1}^{m}\big(x_i - \hat{\mu}_{\text{ML}}\big)^2.\;}
+$$
+
+#### The unbiased variance estimator
+
+An estimator $\hat{\theta}$ is **unbiased** if $E[\hat{\theta}] = \theta$. The ML variance divides by $m$, which makes it **biased** (it underestimates on average). The unbiased version divides by $m - 1$:
+
+$$
+\hat{\sigma}^2_{\text{unbiased}}(S) = \frac{1}{m-1}\sum_{i=1}^{m}\big(x_i - \hat{\mu}_{\text{ML}}\big)^2.
+$$
+
+It is worth seeing the algebra that rewrites this in terms of raw sums, because exam questions often use it:
+
+$$
+\hat{\sigma}^2_{\text{unbiased}}
+= \frac{1}{m-1}\sum_{i=1}^{m}\big(x_i^2 - 2\hat{\mu}_{\text{ML}} x_i + \hat{\mu}_{\text{ML}}^2\big)
+= \frac{1}{m-1}\left[\sum_{i=1}^{m} x_i^2 - 2\hat{\mu}_{\text{ML}}\sum_{i=1}^{m} x_i + m\hat{\mu}_{\text{ML}}^2\right].
+$$
+
+Since $\sum_i x_i = m\hat{\mu}_{\text{ML}}$, the middle term is $-2m\hat{\mu}_{\text{ML}}^2$, so
+
+$$
+\hat{\sigma}^2_{\text{unbiased}}
+= \frac{1}{m-1}\left[\sum_{i=1}^{m} x_i^2 - m\hat{\mu}_{\text{ML}}^2\right]
+= \frac{1}{m-1}\left[\sum_{i=1}^{m} x_i^2 - \frac{1}{m}\left(\sum_{i=1}^{m} x_i\right)^2\right].
+$$
+
+<svg viewBox="0 0 320 150" role="img" aria-label="Sample points with the maximum-likelihood Gaussian fitted to them, centered on the sample mean" className="mx-auto my-6 w-full max-w-md">
+  <line x1="20" y1="120" x2="300" y2="120" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+  <path d="M40 120 C80 116 95 40 130 38 C165 36 180 116 220 120" fill="none" stroke="currentColor" strokeWidth="2.2" />
+  <circle cx="70" cy="118" r="3" fill="currentColor" />
+  <circle cx="95" cy="118" r="3" fill="currentColor" />
+  <circle cx="120" cy="118" r="3" fill="currentColor" />
+  <circle cx="140" cy="118" r="3" fill="currentColor" />
+  <circle cx="160" cy="118" r="3" fill="currentColor" />
+  <circle cx="185" cy="118" r="3" fill="currentColor" />
+  <line x1="130" y1="38" x2="130" y2="120" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+  <text x="130" y="136" textAnchor="middle" fontSize="10" fill="currentColor">μ̂ = sample mean</text>
+  <text x="205" y="55" fontSize="10" fill="currentColor" opacity="0.8">N(μ̂, σ̂²)</text>
+</svg>
+
+### 3.2 The Gaussian classifier: the n-D case
+
+For a feature vector $x$ of length $n$,
+
+$$
+p(x \mid \theta) = \frac{1}{(2\pi)^{n/2}\,\lvert C \rvert^{1/2}}\, \exp\!\left(-\frac{1}{2}(x - \mu)^{\top} C^{-1} (x - \mu)\right),
+$$
+
+where $\lvert C \rvert$ is the determinant of the covariance matrix. The ML estimates have exactly the same shape as in one dimension:
+
+$$
+\boxed{\;\hat{\mu}_{\text{ML}}(S) = \frac{1}{m}\sum_{i=1}^{m} x_i, \qquad
+\hat{C}_{\text{ML}}(S) = \frac{1}{m}\sum_{i=1}^{m}\big(x_i - \hat{\mu}_{\text{ML}}\big)\big(x_i - \hat{\mu}_{\text{ML}}\big)^{\top}.\;}
+$$
+
+The covariance is the average of the outer products of the centered samples: the matrix analogue of the average squared deviation.
+
+## 4. Empirical ROC
+
+### 4.1 The likelihood-ratio test
+
+This lecture states the likelihood-ratio test with the ratio of the alternative to the null:
+
+$$
+\Lambda(x) = \frac{p(x \mid y_1)}{p(x \mid y_0)} \;\underset{y_0}{\overset{y_1}{\gtrless}}\; \tau,
+$$
+
+that is, decide $y_1$ when $\Lambda(x) > \tau$ and $y_0$ otherwise.
+
+> **Convention warning.** Lectures 3 and 4 define the ratio the other way round, $\Lambda(x) = p(x \mid y_0) / p(x \mid y_1)$, with the null rejection region $\Lambda < \tau$. The two definitions are **reciprocals**, so a threshold $\tau$ here corresponds to $1/\tau$ there. The rates $P_{\text{FA}}$ and $P_D$ are unchanged.
+
+The two operating rates are
+
+$$
+P_{\text{FA}} = \Pr(\hat{y} = y_1 \mid y = y_0) = \frac{\Pr(\hat{y} = y_1,\; y = y_0)}{\Pr(y = y_0)} = \frac{n_{10}}{n_0},
+$$
+
+$$
+P_D = \Pr(\hat{y} = y_1 \mid y = y_1) = \frac{n_{11}}{n_1}.
+$$
+
+Here $n_1$ is the number of samples whose true class is $y_1$, $n_0$ the number whose true class is $y_0$, $n_{11}$ the number of true detections ($\hat{y} = y_1$, $y = y_1$), and $n_{10}$ the number of false alarms ($\hat{y} = y_1$, $y = y_0$). The denominators are the **class counts**, never the total $m$.
+
+### 4.2 Worked example: plotting the empirical ROC
+
+Given six samples, with $n_0 = 3$ from class $y_0$ and $n_1 = 3$ from class $y_1$, sorted by $\Lambda(x)$:
+
+| Sample | $\Lambda(x)$ | True class $y$ |
+| :--- | :--- | :--- |
+| $x_1$ | $0.2$ | $y_0$ |
+| $x_4$ | $0.4$ | $y_1$ |
+| $x_2$ | $0.8$ | $y_1$ |
+| $x_3$ | $2.0$ | $y_0$ |
+| $x_5$ | $3.0$ | $y_0$ |
+| $x_6$ | $5.0$ | $y_1$ |
+
+Sweep the threshold $\tau$ from large to small and record the point $(P_{\text{FA}}, P_D) = (n_{10}/n_0, n_{11}/n_1)$:
+
+| Threshold | Predicted $y_1$ | $n_{10}$ | $n_{11}$ | $P_{\text{FA}}$ | $P_D$ |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| $\tau = 0.2^{-}$ | all | 3 | 3 | $1$ | $1$ |
+| $\tau = 0.2^{+}$ | $x_4,x_2,x_3,x_5,x_6$ | 2 | 3 | $2/3$ | $1$ |
+| $\tau = 0.4^{+}$ | $x_2,x_3,x_5,x_6$ | 2 | 2 | $2/3$ | $2/3$ |
+| $\tau = 0.8^{+}$ | $x_3,x_5,x_6$ | 2 | 1 | $2/3$ | $1/3$ |
+| $\tau = 2.0^{+}$ | $x_5,x_6$ | 1 | 1 | $1/3$ | $1/3$ |
+| $\tau = 3.0^{+}$ | $x_6$ | 0 | 1 | $0$ | $1/3$ |
+| $\tau = 5.0^{+}$ | none | 0 | 0 | $0$ | $0$ |
+
+Plotting these points gives the empirical ROC staircase. Starting from $(0,0)$, each sample that enters the rejection region moves the point **up** by $1/n_1 = 1/3$ if its true label is $y_1$ and **right** by $1/n_0 = 1/3$ if its true label is $y_0$.
+
+<svg viewBox="0 0 300 210" role="img" aria-label="Empirical ROC staircase for the six-sample example, crossing the anti-diagonal P_D equals 1 minus P_FA at the point two-thirds, one-third" className="mx-auto my-6 w-full max-w-md">
+  <line x1="40" y1="170" x2="270" y2="170" stroke="currentColor" strokeWidth="1.5" />
+  <line x1="40" y1="170" x2="40" y2="15" stroke="currentColor" strokeWidth="1.5" />
+  <line x1="40" y1="20" x2="260" y2="170" stroke="currentColor" strokeWidth="1" strokeDasharray="4" opacity="0.6" />
+  <path d="M40 170 L40 120 L187 120 L187 20 L260 20" fill="none" stroke="currentColor" strokeWidth="2.5" />
+  <circle cx="187" cy="120" r="4" fill="currentColor" />
+  <text x="180" y="140" textAnchor="end" fontSize="11" fill="currentColor">(2/3, 1/3)</text>
+  <text x="96" y="40" fontSize="10" fill="currentColor" opacity="0.8">P_D = 1 − P_FA</text>
+  <text x="150" y="196" textAnchor="middle" fontSize="12" fill="currentColor">P_FA</text>
+  <text x="14" y="95" textAnchor="middle" fontSize="12" fill="currentColor">P_D</text>
+  <text x="40" y="184" textAnchor="middle" fontSize="10" fill="currentColor">0</text>
+  <text x="260" y="184" textAnchor="middle" fontSize="10" fill="currentColor">1</text>
+  <text x="30" y="24" textAnchor="middle" fontSize="10" fill="currentColor">1</text>
+</svg>
+
+The staircase meets the anti-diagonal $P_D = 1 - P_{\text{FA}}$ at $(2/3, 1/3)$, which is the empirical minmax point for this data (the minmax reading is developed in the [Lecture 4 notes](/tfml/lecture/4)). Since the staircase lies mostly below the diagonal, this toy classifier is poor; the point of the example is the procedure, not the accuracy.
+
+## 5. Models with Hidden Data and the EM Algorithm
+
+### 5.1 The problem
+
+Consider a model with an **observed** variable $x$ and a **hidden** variable $k$. By the chain rule the complete-data density factorizes:
+
+$$
+p(x, k \mid \theta) = p(k \mid \theta)\, p(x \mid k, \theta).
+$$
+
+- **Given:** an i.i.d. dataset of observed data $S = \{x_1, \dots, x_m\}$.
+- **Goal:** estimate $\theta$ by maximum likelihood,
+
+$$
+\hat{\theta}_{\text{ML}}(S) = \arg\max_\theta \ln p(S \mid \theta) = \arg\max_\theta \ln\!\left[\sum_k p(S, k \mid \theta)\right].
+$$
+
+The obstacle is the **log of a sum**: the hidden variable $k$ must be summed out *inside* the logarithm. The derivative of $\ln \sum_k p(S, k \mid \theta)$ couples all the components together, so there is no closed-form solution. The fix is an iterative numerical method: the **Expectation–Maximization (EM) algorithm**.
+
+### 5.2 Jensen's inequality and the auxiliary function
+
+Build an **auxiliary function** $Q(\theta; \theta^{(t)})$ that lower-bounds the log-likelihood and can be maximized by ordinary calculus.
+
+**Jensen's inequality.** For a concave function $f$, the function of the mean is at least the mean of the function:
+
+$$
+f(E[X]) \ge E[f(X)].
+$$
+
+Since $\ln$ is concave, this gives $\ln(E[X]) \ge E[\ln X]$.
+
+Apply it to the log-likelihood, inserting the posterior of the hidden variables at the current estimate, $p(k \mid S, \theta^{(t)})$, as a set of positive weights:
+
+$$
+\ln p(S \mid \theta) = \ln \sum_k p(S, k \mid \theta)
+= \ln \sum_k p(k \mid S, \theta^{(t)}) \frac{p(S, k \mid \theta)}{p(k \mid S, \theta^{(t)})}
+\ge \sum_k p(k \mid S, \theta^{(t)}) \ln \frac{p(S, k \mid \theta)}{p(k \mid S, \theta^{(t)})}.
+$$
+
+The right-hand side is a lower bound. Maximizing it with respect to $\theta$ is equivalent to maximizing the expected complete-data log-likelihood, which is the auxiliary function:
+
+$$
+\boxed{\;Q(\theta; \theta^{(t)}) = E\big[\ln p(S, k \mid \theta) \mid S, \theta^{(t)}\big].\;}
+$$
+
+### 5.3 The EM algorithm
+
+1. **Initialize.** Choose $\theta^{\text{old}} = \theta^{(0)}$ (at random, or from a cheap method such as k-means), set $t = 0$.
+2. **Repeat until convergence:**
+   - **E-step.** Compute $Q(\theta; \theta^{\text{old}}) = E\big[\ln p(S, k \mid \theta) \mid S, \theta^{\text{old}}\big]$.
+   - **M-step.** $\theta^{\text{new}} = \arg\max_\theta E\big[\ln p(S, k \mid \theta) \mid S, \theta^{\text{old}}\big]$.
+   - **Check convergence.** Stop if $\lVert \theta^{\text{new}} - \theta^{\text{old}} \rVert < \epsilon$.
+   - **Update.** $\theta^{\text{old}} = \theta^{\text{new}}$, $t = t + 1$.
+3. **Return** $\theta^{\text{new}}$.
+
+<svg viewBox="0 0 320 150" role="img" aria-label="The log-likelihood increases monotonically over EM iterations as the lower bound is raised" className="mx-auto my-6 w-full max-w-md">
+  <line x1="30" y1="125" x2="300" y2="125" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+  <line x1="30" y1="125" x2="30" y2="15" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+  <path d="M30 120 C80 108 110 80 150 62 C195 42 235 34 290 30" fill="none" stroke="currentColor" strokeWidth="2.2" />
+  <circle cx="30" cy="120" r="3" fill="currentColor" />
+  <circle cx="95" cy="92" r="3" fill="currentColor" />
+  <circle cx="160" cy="58" r="3" fill="currentColor" />
+  <circle cx="235" cy="35" r="3" fill="currentColor" />
+  <text x="250" y="26" textAnchor="end" fontSize="10" fill="currentColor">ln p(S | θ)</text>
+  <text x="165" y="142" textAnchor="middle" fontSize="11" fill="currentColor">EM iteration</text>
+</svg>
+
+Two facts worth remembering:
+
+- **Monotonic improvement.** By the Jensen lower bound, each iteration can only increase $\ln p(S \mid \theta)$. EM never makes the fit worse.
+- **Local optimum.** EM climbs to a stationary point, not necessarily the global maximum, so it is sensitive to initialization.
+
+The Gaussian-mixture specialization of EM — the responsibilities, the M-step re-estimation formulas, and the full derivations — is in the [Lecture 7 notes](/tfml/lecture/7).
+
+## 6. Related Exam Questions
+
+These come from the 2025 midterm and Sheet 2. Try each before reading the solution.
+
+### Midterm 2025 Question 3a (ML and MAP)
+
+*Given $p(x \mid \theta) = 2\theta x\, e^{-\theta x^2}$ for $x \ge 0$ and $m$ i.i.d. samples, find the ML estimate, then the MAP estimate with prior $p(\theta) = 3 e^{-3\theta}$.*
+
+**(i) Maximum likelihood.**
+
+$$
+\ln L(\theta) = m \ln(2\theta) + \sum_i \ln x_i - \theta \sum_i x_i^2
+\;\Longrightarrow\;
+\frac{m}{\theta} - \sum_i x_i^2 = 0
+\;\Longrightarrow\;
+\boxed{\;\hat{\theta}_{\text{ML}} = \frac{m}{\sum_i x_i^2}.\;}
+$$
+
+**(ii) MAP.** Add the log-prior $\ln 3 - 3\theta$:
+
+$$
+\frac{m}{\theta} - \sum_i x_i^2 - 3 = 0
+\;\Longrightarrow\;
+\boxed{\;\hat{\theta}_{\text{MAP}} = \frac{m}{\sum_i x_i^2 + 3}.\;}
+$$
+
+The prior acts like three extra pseudo-observations in the denominator. (Same pairing as the [Lecture 7 notes](/tfml/lecture/7).)
+
+### Sheet 2 Questions 1 to 5 (maximum likelihood)
+
+| Sheet 2 Q | Model | ML estimate |
+| :--- | :--- | :--- |
+| Q1 | $p(x \mid \theta) = \theta e^{-\theta x}$ | $\hat{\theta} = m / \sum_i x_i = 1/\bar{x}$ |
+| Q2 | $p(x \mid \theta) = 2\theta x\, e^{-\theta x^2}$ | $\hat{\theta} = m / \sum_i x_i^2$ (as above) |
+| Q3 | naive Gaussian (independent dimensions) | per-dimension sample mean and ML variance |
+| Q4 | binary, $\Pr(1) = \theta$ | $\hat{\theta} = k/m$, the fraction of ones |
+| Q5 | uniform on $[0, \theta]$ | $\hat{\theta} = \max_i x_i$ |
+
+The uniform case (Q5) is the one that is *not* a calculus problem. The likelihood is $L(\theta) = 1/\theta^m$ for $\theta \ge \max_i x_i$ and $0$ otherwise. Since $1/\theta^m$ is decreasing in $\theta$, the likelihood is maximized by the **smallest valid** $\theta$, which is the largest sample:
+
+$$
+\hat{\theta}_{\text{ML}} = \max_i x_i.
+$$
+
+This is a good reminder that "set the derivative to zero" is not always the right move; sometimes the maximum is at the boundary of the allowed region.
+
+### Midterm 2025 Question 3b (the EM auxiliary function)
+
+*The complete-data model is $p(x, k \mid \theta) = 2 \alpha_k \theta_k x\, e^{-\theta_k x^2}$ for $x \ge 0$, $k \in \{1, \dots, K\}$, with $\sum_k \alpha_k = 1$. Write the EM auxiliary function and identify the responsibilities.*
+
+**(Responsibilities.)** Bayes' rule at the current estimate:
+
+$$
+\gamma_i(k) = p(k \mid x_i, \theta^{(t)}) = \frac{\alpha_k^{(t)} \theta_k^{(t)} x_i\, e^{-\theta_k^{(t)} x_i^2}}{\sum_j \alpha_j^{(t)} \theta_j^{(t)} x_i\, e^{-\theta_j^{(t)} x_i^2}}
+$$
+
+(the factor $2x_i$ cancels top and bottom).
+
+**(Auxiliary function.)** The log of the complete-data density is $\ln p(x_i, k \mid \theta) = \ln \alpha_k + \ln \theta_k + \ln(2x_i) - \theta_k x_i^2$; average it under $\gamma_i(k)$:
+
+$$
+Q(\theta; \theta^{(t)}) = \sum_i \sum_k \gamma_i(k)\big[\ln \alpha_k + \ln \theta_k + \ln(2x_i) - \theta_k x_i^2\big].
+$$
+
+Only $\ln \alpha_k$, $\ln \theta_k$ and $-\theta_k x_i^2$ depend on $\theta$; the term $\ln(2x_i)$ is a constant and can be dropped when maximizing. The M-step (one derivative per parameter) and the exponential-form variants (Sheet 2 Q6, Q7) are worked in full in the [Lecture 7 notes](/tfml/lecture/7).
+
+### Empirical ROC (from Sheet 1 and Midterm 2025 Q2)
+
+The empirical-ROC procedure and the minmax threshold read off it are developed in the [Lecture 4 notes](/tfml/lecture/4). The worked example in Section 4.2 above is the six-sample version of the same construction.
+
+### AI practice questions (generated for this site)
+
+These are not from the posted materials.
+
+**(a) The unbiased variance.** Show that $\hat{\sigma}^2_{\text{ML}} = (1/m)\sum_i (x_i - \hat{\mu})^2$ is not the same as the unbiased estimator, and state which divisor is unbiased.
+
+*Solution.* ML divides by $m$; the unbiased estimator divides by $m - 1$: $\hat{\sigma}^2_{\text{unbiased}} = (1/(m-1))\sum_i (x_i - \hat{\mu})^2$. The divisor $m-1$ corrects the systematic underestimate.
+
+**(b) A ROC coordinate.** In the six-sample example, what is $(P_{\text{FA}}, P_D)$ at $\tau = 0.8^{+}$?
+
+*Solution.* Predicted $y_1$ are $x_3, x_5, x_6$, so $n_{10} = 2$ (both $x_3, x_5$ are $y_0$) and $n_{11} = 1$ ($x_6$). Thus $(P_{\text{FA}}, P_D) = (2/3, 1/3)$.
+
+**(c) Identify the EM step.** Which EM step computes $Q$, and which one updates $\theta$?
+
+*Solution.* The **E-step** computes the expectation $Q(\theta; \theta^{\text{old}}) = E[\ln p(S, k \mid \theta) \mid S, \theta^{\text{old}}]$; the **M-step** maximizes it: $\theta^{\text{new}} = \arg\max_\theta Q(\theta; \theta^{\text{old}})$.
+
+## Common Mistakes
+
+- **Using the wrong likelihood-ratio convention.** This lecture uses $\Lambda(x) = p(x \mid y_1) / p(x \mid y_0)$ with rejection when $\Lambda > \tau$. Lectures 3 and 4 use the reciprocal. Always check which one a question is using.
+- **Dividing $P_D$ and $P_{\text{FA}}$ by $m$.** The denominators are the class counts: $n_1$ for $P_D$, $n_0$ for $P_{\text{FA}}$.
+- **Reporting the ML variance as unbiased.** The ML variance divides by $m$; the unbiased one divides by $m-1$.
+- **Forgetting the outer product in the n-D covariance.** $\hat{C}_{\text{ML}}$ is a matrix: average the outer products $(x_i - \hat{\mu})(x_i - \hat{\mu})^{\top}$, not the scalar squares.
+- **Assuming the ML maximum is always at a stationary point.** For the uniform density the likelihood is monotone in $\theta$, and the maximum is at the boundary $\hat{\theta} = \max_i x_i$.
+- **Thinking EM maximizes the log-likelihood directly.** EM maximizes the lower bound $Q$; the log-likelihood is dragged upward behind it.
+- **Expecting EM to find the global optimum.** It converges to a local stationary point and depends on initialization.
+- **Writing Jensen the wrong way round.** For the concave function $\ln$, the inequality is $\ln E[X] \ge E[\ln X]$, not the reverse.
+
+## Summary and Exam Recipe
+
+**Key formulas**
+
+- Bayesian estimators from the posterior: mean → BMMSE, median → BMMAE, mode → BMMUE/MAP.
+- ML: $\hat{\theta}_{\text{ML}} = \arg\max_\theta \sum_i \ln p(x_i \mid \theta)$ (MAP with a flat prior).
+- 1-D Gaussian: $\hat{\mu}_{\text{ML}} = \frac{1}{m}\sum_i x_i$, $\hat{\sigma}^2_{\text{ML}} = \frac{1}{m}\sum_i (x_i - \hat{\mu})^2$ (biased); unbiased divisor is $m-1$, with $\hat{\sigma}^2_{\text{unbiased}} = \frac{1}{m-1}\left[\sum_i x_i^2 - \frac{1}{m}(\sum_i x_i)^2\right]$.
+- n-D Gaussian: $\hat{\mu}_{\text{ML}} = \frac{1}{m}\sum_i x_i$, $\hat{C}_{\text{ML}} = \frac{1}{m}\sum_i (x_i - \hat{\mu})(x_i - \hat{\mu})^{\top}$.
+- Empirical ROC: $\Lambda(x) = p(x \mid y_1)/p(x \mid y_0)$, $P_{\text{FA}} = n_{10}/n_0$, $P_D = n_{11}/n_1$; the staircase runs from $(0,0)$ to $(1,1)$.
+- Hidden data: $p(x, k \mid \theta) = p(k \mid \theta) p(x \mid k, \theta)$; ML needs $\ln \sum_k p(S, k \mid \theta)$ (log of a sum, no closed form).
+- Jensen: $\ln E[X] \ge E[\ln X]$. Auxiliary function: $Q(\theta; \theta^{(t)}) = E[\ln p(S, k \mid \theta) \mid S, \theta^{(t)}]$.
+- EM: initialize, then repeat E-step (compute $Q$), M-step ($\theta^{\text{new}} = \arg\max_\theta Q$), stop when $\lVert \theta^{\text{new}} - \theta^{\text{old}} \rVert < \epsilon$; the log-likelihood never decreases.
+
+**Recipe for a Gaussian ML question**
+
+1. Write $\ln L(\theta) = \sum_i \ln p(x_i \mid \theta)$ and keep only the $\theta$-dependent terms.
+2. Differentiate with respect to each parameter, set to zero, and solve.
+3. State clearly whether the variance estimate divides by $m$ (ML, biased) or $m-1$ (unbiased).
+
+**Recipe for an empirical ROC question**
+
+1. Count $n_0$ and $n_1$ from the true labels.
+2. For each threshold, count $n_{10}$ and $n_{11}$, then form $P_{\text{FA}} = n_{10}/n_0$ and $P_D = n_{11}/n_1$.
+3. Start at $(0,0)$ and sweep $\tau$ downward; each new $y_1$ sample moves the point up by $1/n_1$, each new $y_0$ sample moves it right by $1/n_0$.
+4. For the minmax point, intersect the staircase with $P_D = 1 - P_{\text{FA}}$.
+
+**Recipe for an EM question**
+
+1. Write $p(x, k \mid \theta) = p(k \mid \theta) p(x \mid k, \theta)$ and its log, keeping only $\theta$-dependent terms.
+2. Compute the responsibilities $\gamma_i(k) = p(k \mid x_i, \theta^{(t)})$ by Bayes' rule.
+3. Write $Q(\theta; \theta^{(t)}) = \sum_i \sum_k \gamma_i(k) \ln p(x_i, k \mid \theta)$.
+4. Maximize $Q$: one derivative per parameter (with a Lagrange multiplier for any constraint such as $\sum_k \alpha_k = 1$).
+5. State the stopping rule and note that EM increases the likelihood monotonically.
