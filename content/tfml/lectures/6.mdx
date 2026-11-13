@@ -50,9 +50,9 @@ quiz:
     options: ["n10 / n0", "n11 / n1", "n11 / m", "n1 / m"]
     answer: 2
     explain: "P_D = Pr(ŷ = y1 | y = y1) = n11 / n1, where n11 counts true detections and n1 counts all samples whose true class is y1."
-  - q: "As the threshold τ increases (so fewer samples are predicted y1), the empirical ROC point moves toward:"
+  - q: "As the threshold τ increases under the course convention Λ(x) = p(x | y0) / p(x | y1), the empirical ROC point moves toward:"
     options: ["(1, 1)", "(0, 0)", "(0, 1)", "(1, 0)"]
-    answer: 2
+    answer: 1
     explain: "Larger τ means a stricter test and fewer positive decisions, so both P_FA and P_D decrease and the point slides toward (0, 0). At τ → ∞ nothing is predicted y1, giving (0, 0)."
   - q: "The complete-data density in a model with a hidden variable k factorizes as:"
     options: ["p(x, k | θ) = p(k | θ) + p(x | k, θ)", "p(x, k | θ) = p(k | θ) p(x | k, θ)", "p(x, k | θ) = p(x | θ) p(k | x, θ)", "p(x, k | θ) = p(k) / p(x)"]
@@ -131,7 +131,7 @@ The rest of this section applies this recipe to the Gaussian, in one dimension a
 
 ### 3.1 The Gaussian classifier: the 1-D case
 
-Write the parameters as $\theta = (\mu, \sigma^2) = (\mu, v)$, so the density is
+Write the parameters as $\theta = (\mu, \sigma^{2}) = (\mu, v)$, so the density is
 
 $$
 p(x \mid \theta) = \frac{1}{\sqrt{2\pi v}}\, \exp\!\left(-\frac{(x - \mu)^2}{2v}\right).
@@ -237,15 +237,15 @@ The covariance is the average of the outer products of the centered samples: the
 
 ### 4.1 The likelihood-ratio test
 
-This lecture states the likelihood-ratio test with the ratio of the alternative to the null:
+Use the same course convention as Lectures 2–4:
 
 $$
-\Lambda(x) = \frac{p(x \mid y_1)}{p(x \mid y_0)} \;\underset{y_0}{\overset{y_1}{\gtrless}}\; \tau,
+\Lambda(x) = \frac{p(x \mid y_0)}{p(x \mid y_1)} \;\underset{y_1}{\overset{y_0}{\gtrless}}\; \tau,
 $$
 
-that is, decide $y_1$ when $\Lambda(x) > \tau$ and $y_0$ otherwise.
+that is, decide $y_1$ when $\Lambda(x) < \tau$ and $y_0$ otherwise.
 
-> **Convention warning.** Lectures 3 and 4 define the ratio the other way round, $\Lambda(x) = p(x \mid y_0) / p(x \mid y_1)$, with the null rejection region $\Lambda < \tau$. The two definitions are **reciprocals**, so a threshold $\tau$ here corresponds to $1/\tau$ there. The rates $P_{\text{FA}}$ and $P_D$ are unchanged.
+The **null rejection region** is $\{x:\Lambda(x)<\tau\}$. As $\tau$ increases, the region grows and both $P_{\text{FA}}$ and $P_D$ are non-decreasing.
 
 The two operating rates are
 
@@ -261,7 +261,7 @@ Here $n_1$ is the number of samples whose true class is $y_1$, $n_0$ the number 
 
 ### 4.2 Worked example: plotting the empirical ROC
 
-Given six samples, with $n_0 = 3$ from class $y_0$ and $n_1 = 3$ from class $y_1$, sorted by $\Lambda(x)$:
+Given six samples, with $n_0 = 3$ from class $y_0$ and $n_1 = 3$ from class $y_1$, sorted by $\Lambda(x)$ from smallest to largest:
 
 | Sample | $\Lambda(x)$ | True class $y$ |
 | :--- | :--- | :--- |
@@ -272,27 +272,29 @@ Given six samples, with $n_0 = 3$ from class $y_0$ and $n_1 = 3$ from class $y_1
 | $x_5$ | $3.0$ | $y_0$ |
 | $x_6$ | $5.0$ | $y_1$ |
 
-Sweep the threshold $\tau$ from large to small and record the point $(P_{\text{FA}}, P_D) = (n_{10}/n_0, n_{11}/n_1)$:
+Sweep the threshold $\tau$ upward from zero and record the point $(P_{\text{FA}}, P_D) = (n_{10}/n_0, n_{11}/n_1)$:
 
 | Threshold | Predicted $y_1$ | $n_{10}$ | $n_{11}$ | $P_{\text{FA}}$ | $P_D$ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| $\tau = 0.2^{-}$ | all | 3 | 3 | $1$ | $1$ |
-| $\tau = 0.2^{+}$ | $x_4,x_2,x_3,x_5,x_6$ | 2 | 3 | $2/3$ | $1$ |
-| $\tau = 0.4^{+}$ | $x_2,x_3,x_5,x_6$ | 2 | 2 | $2/3$ | $2/3$ |
-| $\tau = 0.8^{+}$ | $x_3,x_5,x_6$ | 2 | 1 | $2/3$ | $1/3$ |
-| $\tau = 2.0^{+}$ | $x_5,x_6$ | 1 | 1 | $1/3$ | $1/3$ |
-| $\tau = 3.0^{+}$ | $x_6$ | 0 | 1 | $0$ | $1/3$ |
-| $\tau = 5.0^{+}$ | none | 0 | 0 | $0$ | $0$ |
+| $\tau$ | Predicted $y_1$ | $n_{10}$ | $n_{11}$ | $P_{\text{FA}}$ | $P_D$ |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| $\tau=0.2^{-}$ | none | 0 | 0 | $0$ | $0$ |
+| $\tau=0.2^{+}$ | $x_1$ | 1 | 0 | $1/3$ | $0$ |
+| $\tau=0.4^{+}$ | $x_1,x_4$ | 1 | 1 | $1/3$ | $1/3$ |
+| $\tau=0.8^{+}$ | $x_1,x_4,x_2$ | 1 | 2 | $1/3$ | $2/3$ |
+| $\tau=2.0^{+}$ | $x_1,x_4,x_2,x_3$ | 2 | 2 | $2/3$ | $2/3$ |
+| $\tau=3.0^{+}$ | $x_1,x_4,x_2,x_3,x_5$ | 3 | 2 | $1$ | $2/3$ |
+| $\tau=5.0^{+}$ | all | 3 | 3 | $1$ | $1$ |
 
-Plotting these points gives the empirical ROC staircase. Starting from $(0,0)$, each sample that enters the rejection region moves the point **up** by $1/n_1 = 1/3$ if its true label is $y_1$ and **right** by $1/n_0 = 1/3$ if its true label is $y_0$.
+Plotting these points gives the empirical ROC staircase. Starting from $(0,0)$, each sample that enters the rejection region moves the point **up** by $1/n_1 = 1/3$ if its true label is $y_1$ and **right** by $1/n_0 = 1/3$ if its true label is $y_0$. The minmax crossing occurs at $(1/3,2/3)$.
 
-<svg viewBox="0 0 300 210" role="img" aria-label="Empirical ROC staircase for the six-sample example, crossing the anti-diagonal P_D equals 1 minus P_FA at the point two-thirds, one-third" className="mx-auto my-6 w-full max-w-md">
+<svg viewBox="0 0 300 210" role="img" aria-label="Empirical ROC staircase for the six-sample example, crossing the anti-diagonal at one-third false alarms and two-thirds detections" className="mx-auto my-6 w-full max-w-md">
   <line x1="40" y1="170" x2="270" y2="170" stroke="currentColor" strokeWidth="1.5" />
   <line x1="40" y1="170" x2="40" y2="15" stroke="currentColor" strokeWidth="1.5" />
   <line x1="40" y1="20" x2="260" y2="170" stroke="currentColor" strokeWidth="1" strokeDasharray="4" opacity="0.6" />
-  <path d="M40 170 L40 120 L187 120 L187 20 L260 20" fill="none" stroke="currentColor" strokeWidth="2.5" />
-  <circle cx="187" cy="120" r="4" fill="currentColor" />
-  <text x="180" y="140" textAnchor="end" fontSize="11" fill="currentColor">(2/3, 1/3)</text>
+  <path d="M40 170 L113 170 L113 67 L187 67 L260 67 L260 20" fill="none" stroke="currentColor" strokeWidth="2.5" />
+  <circle cx="113" cy="67" r="4" fill="currentColor" />
+  <text x="118" y="58" textAnchor="start" fontSize="11" fill="currentColor">(1/3, 2/3)</text>
   <text x="96" y="40" fontSize="10" fill="currentColor" opacity="0.8">P_D = 1 − P_FA</text>
   <text x="150" y="196" textAnchor="middle" fontSize="12" fill="currentColor">P_FA</text>
   <text x="14" y="95" textAnchor="middle" fontSize="12" fill="currentColor">P_D</text>
@@ -301,7 +303,7 @@ Plotting these points gives the empirical ROC staircase. Starting from $(0,0)$, 
   <text x="30" y="24" textAnchor="middle" fontSize="10" fill="currentColor">1</text>
 </svg>
 
-The staircase meets the anti-diagonal $P_D = 1 - P_{\text{FA}}$ at $(2/3, 1/3)$, which is the empirical minmax point for this data (the minmax reading is developed in the [Lecture 4 notes](/tfml/lecture/4)). Since the staircase lies mostly below the diagonal, this toy classifier is poor; the point of the example is the procedure, not the accuracy.
+The staircase meets the anti-diagonal $P_D = 1 - P_{\text{FA}}$ at $(1/3, 2/3)$, which is the empirical minmax point for this data (the minmax reading is developed in the [Lecture 4 notes](/tfml/lecture/4)). Since the staircase lies mostly above the diagonal, this toy classifier is better than random guessing; the point of the example is the procedure.
 
 ## 5. Models with Hidden Data and the EM Algorithm
 
@@ -381,9 +383,9 @@ The Gaussian-mixture specialization of EM — the responsibilities, the M-step r
 
 These come from the 2025 midterm and Sheet 2. Try each before reading the solution.
 
-### Midterm 2025 Question 3a (ML and MAP)
+### 6.1 Midterm 2025 Question 3a (ML and MAP)
 
-*Given $p(x \mid \theta) = 2\theta x\, e^{-\theta x^2}$ for $x \ge 0$ and $m$ i.i.d. samples, find the ML estimate, then the MAP estimate with prior $p(\theta) = 3 e^{-3\theta}$.*
+*Given $p(x \mid \theta) = 2\theta x\, e^{-\theta x^{2}}$ for $x \ge 0$ and $m$ i.i.d. samples, find the ML estimate, then the MAP estimate with prior $p(\theta) = 3 e^{-3\theta}$.*
 
 **(i) Maximum likelihood.**
 
@@ -405,17 +407,17 @@ $$
 
 The prior acts like three extra pseudo-observations in the denominator. (Same pairing as the [Lecture 7 notes](/tfml/lecture/7).)
 
-### Sheet 2 Questions 1 to 5 (maximum likelihood)
+### 6.2 Sheet 2 Questions 1 to 5 (maximum likelihood)
 
 | Sheet 2 Q | Model | ML estimate |
 | :--- | :--- | :--- |
 | Q1 | $p(x \mid \theta) = \theta e^{-\theta x}$ | $\hat{\theta} = m / \sum_i x_i = 1/\bar{x}$ |
-| Q2 | $p(x \mid \theta) = 2\theta x\, e^{-\theta x^2}$ | $\hat{\theta} = m / \sum_i x_i^2$ (as above) |
+| Q2 | $p(x \mid \theta) = 2\theta x\, e^{-\theta x^{2}}$ | $\hat{\theta} = m / \sum_i x_i^2$ (as above) |
 | Q3 | naive Gaussian (independent dimensions) | per-dimension sample mean and ML variance |
 | Q4 | binary, $\Pr(1) = \theta$ | $\hat{\theta} = k/m$, the fraction of ones |
 | Q5 | uniform on $[0, \theta]$ | $\hat{\theta} = \max_i x_i$ |
 
-The uniform case (Q5) is the one that is *not* a calculus problem. The likelihood is $L(\theta) = 1/\theta^m$ for $\theta \ge \max_i x_i$ and $0$ otherwise. Since $1/\theta^m$ is decreasing in $\theta$, the likelihood is maximized by the **smallest valid** $\theta$, which is the largest sample:
+The uniform case (Q5) is the one that is *not* a calculus problem. The likelihood is $L(\theta) = 1/\theta^{m}$ for $\theta \ge \max_i x_i$ and $0$ otherwise. Since $1/\theta^{m}$ is decreasing in $\theta$, the likelihood is maximized by the **smallest valid** $\theta$, which is the largest sample:
 
 $$
 \hat{\theta}_{\text{ML}} = \max_i x_i.
@@ -423,9 +425,9 @@ $$
 
 This is a good reminder that "set the derivative to zero" is not always the right move; sometimes the maximum is at the boundary of the allowed region.
 
-### Midterm 2025 Question 3b (the EM auxiliary function)
+### 6.3 Midterm 2025 Question 3b (the EM auxiliary function)
 
-*The complete-data model is $p(x, k \mid \theta) = 2 \alpha_k \theta_k x\, e^{-\theta_k x^2}$ for $x \ge 0$, $k \in \{1, \dots, K\}$, with $\sum_k \alpha_k = 1$. Write the EM auxiliary function and identify the responsibilities.*
+*The complete-data model is $p(x, k \mid \theta) = 2 \alpha_k \theta_k x\, e^{-\theta_k x^{2}}$ for $x \ge 0$, $k \in \{1, \dots, K\}$, with $\sum_k \alpha_k = 1$. Write the EM auxiliary function and identify the responsibilities.*
 
 **(Responsibilities.)** Bayes' rule at the current estimate:
 
@@ -443,11 +445,11 @@ $$
 
 Only $\ln \alpha_k$, $\ln \theta_k$ and $-\theta_k x_i^2$ depend on $\theta$; the term $\ln(2x_i)$ is a constant and can be dropped when maximizing. The M-step (one derivative per parameter) and the exponential-form variants (Sheet 2 Q6, Q7) are worked in full in the [Lecture 7 notes](/tfml/lecture/7).
 
-### Empirical ROC (from Sheet 1 and Midterm 2025 Q2)
+### 6.4 Empirical ROC (from Sheet 1 and Midterm 2025 Q2)
 
 The empirical-ROC procedure and the minmax threshold read off it are developed in the [Lecture 4 notes](/tfml/lecture/4). The worked example in Section 4.2 above is the six-sample version of the same construction.
 
-### AI practice questions (generated for this site)
+### 6.5 AI practice questions (generated for this site)
 
 These are not from the posted materials.
 
@@ -463,7 +465,7 @@ These are not from the posted materials.
 
 *Solution.* The **E-step** computes the expectation $Q(\theta; \theta^{\text{old}}) = E[\ln p(S, k \mid \theta) \mid S, \theta^{\text{old}}]$; the **M-step** maximizes it: $\theta^{\text{new}} = \arg\max_\theta Q(\theta; \theta^{\text{old}})$.
 
-## Common Mistakes
+## 7. Common Mistakes
 
 - **Using the wrong likelihood-ratio convention.** This lecture uses $\Lambda(x) = p(x \mid y_1) / p(x \mid y_0)$ with rejection when $\Lambda > \tau$. Lectures 3 and 4 use the reciprocal. Always check which one a question is using.
 - **Dividing $P_D$ and $P_{\text{FA}}$ by $m$.** The denominators are the class counts: $n_1$ for $P_D$, $n_0$ for $P_{\text{FA}}$.
@@ -474,7 +476,7 @@ These are not from the posted materials.
 - **Expecting EM to find the global optimum.** It converges to a local stationary point and depends on initialization.
 - **Writing Jensen the wrong way round.** For the concave function $\ln$, the inequality is $\ln E[X] \ge E[\ln X]$, not the reverse.
 
-## Summary and Exam Recipe
+## 8. Summary and Exam Recipe
 
 **Key formulas**
 

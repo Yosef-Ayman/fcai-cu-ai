@@ -8,7 +8,7 @@ import remarkGfm from "remark-gfm";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 
-// العنوان نفسه بقى لينك #id تقدر تنسخه
+// Make the heading itself link to its copyable anchor.
 const components = {
   h2: ({ id, children }: React.ComponentProps<"h2">) => (
     <h2 id={id} className="group">

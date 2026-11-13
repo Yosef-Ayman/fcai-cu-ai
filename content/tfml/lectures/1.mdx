@@ -82,26 +82,26 @@ This is the most important part of the lecture, because everything else builds o
 
 In machine learning, we have some **concept** about some **object** (something real that we want to understand or predict).
 
-- `x` is the **input** or the object itself, usually represented as a **feature vector** (a set of attributes such as height, weight, pixel values, and so on).
-- `c(x)` is the **object descriptor** or **concept**. It is the **true** answer (the ground truth) describing the object. For example: is this email spam? What is this house's price?
+- $x$ is the **input** or the object itself, usually represented as a **feature vector** (a set of attributes such as height, weight, pixel values, and so on).
+- $c(x)$ is the **object descriptor** or **concept**. It is the **true** answer (the ground truth) describing the object. For example: is this email spam? What is this house's price?
 
 ### The objective
 
-We do **not** know `c(x)` directly, so we try to **learn** it. That means getting a **hypothesis** `h(x)` that is an **approximation** of `c(x)`.
+We do **not** know $c(x)$ directly, so we try to **learn** it. That means getting a **hypothesis** $h(x)$ that is an **approximation** of $c(x)$.
 
-```
-h(x) ≈ c(x)
-```
+$$
+h(x) \approx c(x)
+$$
 
 ### Key points to understand
 
-1. **The concept `c(x)` is the truth, and the hypothesis `h(x)` is our guess.** Machine learning is the effort to make the guess get close to the truth.
-2. **Training data**: we learn `h(x)` from examples drawn from the data.
-3. **Generalization**: the real goal is for `h(x)` to work well on **new** data it has never seen, not only on the training data. If it merely memorizes the training data, that is called **overfitting**.
-4. **Hypothesis space**: the set of all hypotheses the algorithm can choose from (for example, all straight lines if we use a linear model). Learning means **choosing the best `h`** from this space.
-5. The quality of `h(x)` is measured by the **error**: the difference between `h(x)` and `c(x)`.
+1. **The concept $c(x)$ is the truth, and the hypothesis $h(x)$ is our guess.** Machine learning is the effort to make the guess get close to the truth.
+2. **Training data**: we learn $h(x)$ from examples drawn from the data.
+3. **Generalization**: the real goal is for $h(x)$ to work well on **new** data it has never seen, not only on the training data. If it merely memorizes the training data, that is called **overfitting**.
+4. **Hypothesis space**: the set of all hypotheses the algorithm can choose from (for example, all straight lines if we use a linear model). Learning means **choosing the best $h$** from this space.
+5. The quality of $h(x)$ is measured by the **error**: the difference between $h(x)$ and $c(x)$.
 
-> Simple example: `x` is the apartment area, `c(x)` is the real market price, and `h(x)` is an equation we learn from past examples to predict the price.
+> Simple example: $x$ is the apartment area, $c(x)$ is the real market price, and $h(x)$ is an equation we learn from past examples to predict the price.
 
 ---
 
@@ -111,21 +111,21 @@ ML is divided into 3 basic types according to the **kind of feedback** the algor
 
 ### 2.1 Supervised Learning
 
-- The data contains the **correct answer** `c(x)` (called the **labels**) for each `x`.
-- We give the algorithm pairs `(x, c(x))` and it learns the relationship between them, as if a "teacher" were correcting it.
+- The data contains the **correct answer** $c(x)$ (called the **labels**) for each $x$.
+- We give the algorithm pairs $(x, c(x))$ and it learns the relationship between them, as if a "teacher" were correcting it.
 
-It is split according to the type of `c(x)` (a guaranteed exam question):
+It is split according to the type of $c(x)$ (a guaranteed exam question):
 
 | Case | Name | Explanation | Examples |
 |---|---|---|---|
-| `c(x)` is **discrete and finite** | **Classification** | The output is one of a limited number of classes | spam / not spam, diagnosis (healthy / sick), recognizing digits 0-9 |
-| `c(x)` is **continuous and infinite** | **Regression** | The output is a continuous number that can take infinitely many values | house price, temperature, stock price |
+| $c(x)$ is **discrete and finite** | **Classification** | The output is one of a limited number of classes | spam / not spam, diagnosis (healthy / sick), recognizing digits 0-9 |
+| $c(x)$ is **continuous and infinite** | **Regression** | The output is a continuous number that can take infinitely many values | house price, temperature, stock price |
 
 **Memory trick:** if the output is a **name or category**, it is classification. If the output is a **continuous number**, it is regression.
 
 ### 2.2 Unsupervised Learning
 
-- The data has **no labels**. We have `x` only, without `c(x)`.
+- The data has **no labels**. We have $x$ only, without $c(x)$.
 - The goal is to **discover hidden structure or patterns** in the data.
 - The main example in the lecture is **clustering**: dividing the data into groups (clusters) so that items within the same group are **similar** and items in different groups are **different**.
 
@@ -165,8 +165,8 @@ Examples: games (chess, Atari), robotics, self-driving cars.
 
 | | Supervised | Unsupervised | Reinforcement |
 |---|---|---|---|
-| Feedback | Labels `c(x)` | None | Rewards |
-| Goal | `h(x) ≈ c(x)` | Discover structure | Optimal policy |
+| Feedback | Labels $c(x)$ | None | Rewards |
+| Goal | $h(x) \approx c(x)$ | Discover structure | Optimal policy |
 | Examples | Classification, Regression | Clustering | Control, games |
 
 ---
@@ -185,7 +185,7 @@ Examples: games (chess, Atari), robotics, self-driving cars.
 
 ## 5. Quick Revision Summary
 
-- `c(x)` is the truth, `h(x)` is the approximation we learn, and the goal is `h(x) ≈ c(x)`.
+- $c(x)$ is the truth, $h(x)$ is the approximation we learn, and the goal is $h(x) \approx c(x)$.
 - **Supervised**: has labels. If the output is discrete and finite it is **classification**; if continuous and infinite it is **regression**.
 - **Unsupervised**: no labels, the example is **clustering**.
 - **Reinforcement**: states + actions + policy + rewards, and the goal is the **optimal policy** = maximum accumulated rewards.

@@ -60,7 +60,7 @@ quiz:
     explain: "Factoring p(S, θ) = p(S) p(θ | S) turns the risk into an average over S of the conditional risk. Since p(S) ≥ 0, the θ̂(S) that minimizes the conditional risk for every S also minimizes R."
 ---
 
-## Big Picture
+## 1. Big Picture
 
 Lectures 2 to 4 assumed that the class-conditional densities $p(x \mid y)$ and the priors $\pi_y$ were known. In a real project they are not: we only have a **dataset**. This lecture starts the study of **training by parameter estimation**, which answers the question every classifier depends on: *where do the likelihoods come from?*
 
@@ -81,7 +81,7 @@ Finally, there are two philosophies for *how* to estimate $\theta$ from data, an
 
 By the end you should be able to derive each estimator from its cost function, and to run the three estimators side by side on a small dataset.
 
-## Conventions Used in This Course
+## 2. Conventions Used in This Course
 
 The notation is close to the previous lectures. The new symbols are the estimation ones.
 
@@ -100,15 +100,15 @@ The notation is close to the previous lectures. The new symbols are the estimati
 
 A small mnemonic that the reference uses: in a density such as $p(x \mid \theta)$, the symbol **before** the bar ($x$) is what we observe, and the symbol **after** the bar ($\theta$) is what we want to know.
 
-## Classifier Training Approaches (Generative)
+## 3. Classifier Training Approaches (Generative)
 
 The generative approach is based on the estimation of the **likelihood functions** $p(x \mid y)$. Two kinds of model live here.
 
-### Parametric models
+### 3.1 Parametric models
 
 The **shape (form) of the distribution is assumed** in advance, for example a Gaussian with parameters $\mu$ and covariance $C$. Training then means estimating the small number of parameters $\theta$ from the data. The dataset can be thrown away after training, because everything is summarized by $\theta$.
 
-### Non-parametric models
+### 3.2 Non-parametric models
 
 The form of the distribution is **initially unknown**. There is no fixed formula, so the training samples themselves must be kept and consulted at testing time. Kernel methods and nearest-neighbour rules (Lecture 8) are the standard examples.
 
@@ -133,7 +133,7 @@ The form of the distribution is **initially unknown**. There is no fixed formula
 
 This lecture develops the **parametric** branch, and within it the **Bayesian** estimators first, then a first look at the non-Bayesian maximum-likelihood estimator.
 
-## Parametric Model Estimation
+## 4. Parametric Model Estimation
 
 Assume that the class dependence is entirely carried by a parameter vector:
 
@@ -151,7 +151,7 @@ $$
 
 where $\mu$ is $n \times 1$ and $C$ is $n \times n$.
 
-### The parameter estimation problem
+### 4.1 The parameter estimation problem
 
 - **Given:** an i.i.d. dataset $S = \{x_1, x_2, \dots, x_m\}$ of samples from the distribution $p(x \mid \theta)$ that models some class $y$.
 - **Required:** an estimate $\hat{\theta}(S)$ of $\theta$ based on $S$.
@@ -172,7 +172,7 @@ The two estimation philosophies differ only in what they assume about $\theta$:
   <text x="258" y="128" textAnchor="middle" fontSize="10" fill="currentColor">mean · median · mode</text>
 </svg>
 
-## The Idea of Bayesian Estimators
+## 5. The Idea of Bayesian Estimators
 
 In the Bayesian view, $\theta$ is a **random variable** with a prior distribution $p(\theta)$. We measure how wrong an estimate is by the **estimation error**
 
@@ -182,7 +182,7 @@ $$
 
 and we pay a **cost** $C(\hat{\theta}, \theta)$ that grows with the error. Three cost functions are used in this course.
 
-### 1. Square of the error
+### 5.1 Square of the error
 
 In one dimension, $C(\hat{\theta}, \theta) = (\hat{\theta} - \theta)^2$; in $n$ dimensions, the squared Euclidean (L2) norm,
 
@@ -198,7 +198,7 @@ $$
 
 For example, for $v = (3, 4)$, $\lVert v \rVert_2 = \sqrt{3^2 + 4^2} = 5$ and $\lVert v \rVert_1 = 3 + 4 = 7$.
 
-### 2. Absolute error
+### 5.2 Absolute error
 
 In one dimension, $C(\hat{\theta}, \theta) = \lvert \hat{\theta} - \theta \rvert$; in $n$ dimensions, the L1 norm,
 
@@ -206,7 +206,7 @@ $$
 C(\hat{\theta}, \theta) = \lVert \hat{\theta} - \theta \rVert_1 = \sum_{i=1}^{n} \lvert \hat{\theta}[i] - \theta[i] \rvert.
 $$
 
-### 3. Uniform error
+### 5.3 Uniform error
 
 $$
 C(\hat{\theta}, \theta) = \begin{cases} 0 & \lvert \hat{\theta} - \theta \rvert < \epsilon \\[2pt] 1 & \text{otherwise.}\end{cases}
@@ -224,7 +224,7 @@ This cost does not care *how far* the estimate is from the truth, only whether i
   <text x="295" y="120" textAnchor="middle" fontSize="10" fill="currentColor">uniform</text>
 </svg>
 
-## Error Risk and the Bayesian Estimator
+## 6. Error Risk and the Bayesian Estimator
 
 Because $\theta$ is random and the data is random, the cost is random too. Its average is the **error risk**:
 
@@ -250,9 +250,9 @@ $$
 
 Different cost functions give different minimizers, and those are the named estimators of the next section.
 
-## Common Bayesian Estimators
+## 7. Common Bayesian Estimators
 
-### 5.1 Bayesian Minimum Mean Square Error (BMMSE)
+### 7.1 Bayesian Minimum Mean Square Error (BMMSE)
 
 Take the squared-error cost. The estimator minimizes the conditional mean square error:
 
@@ -283,7 +283,7 @@ $$
 = \frac{\int_\theta \theta\, p(\theta)\, p(S \mid \theta)\, d\theta}{\int_\theta p(\theta)\, p(S \mid \theta)\, d\theta}.
 $$
 
-### 5.2 Bayesian Minimum Mean Uniform Error (BMMUE) and MAP
+### 7.2 Bayesian Minimum Mean Uniform Error (BMMUE) and MAP
 
 Now take the uniform-error cost, written with an indicator (a "window") $\delta_\epsilon$ that is $1$ when $\lvert \hat{\theta} - \theta \rvert < \epsilon$ and $0$ otherwise:
 
@@ -334,7 +334,7 @@ $$
   <text x="235" y="70" fontSize="10" fill="currentColor" opacity="0.8">posterior p(θ|S)</text>
 </svg>
 
-## Non-Bayesian Estimators: Maximum Likelihood (Preview)
+## 8. Non-Bayesian Estimators: Maximum Likelihood (Preview)
 
 In the non-Bayesian view, $\theta$ is a **deterministic** unknown constant and there is **no prior** $p(\theta)$. Estimation is based on the likelihood alone:
 
@@ -350,7 +350,7 @@ Comparing the two philosophies:
 
 Lecture 6 develops ML in full, including the Gaussian case and the unbiased variance estimator.
 
-## Worked Example: The Bernoulli Distribution
+## 9. Worked Example: The Bernoulli Distribution
 
 This is the worked example of the lecture notes, and it runs all three estimators side by side.
 
@@ -367,24 +367,24 @@ and the dataset $S = \{0, 1, 0, 0, 1\}$, so $m = 5$ with **three zeros and two o
 **The likelihood of the dataset.** Because the samples are i.i.d., multiply the per-sample densities (three factors of $\theta$, two of $1 - \theta$):
 
 $$
-p(S \mid \theta) = \prod_{i=1}^{m} p(x_i \mid \theta) = \theta^3 (1 - \theta)^2 = \theta^3 (1 - 2\theta + \theta^2) = \theta^3 - 2\theta^4 + \theta^5.
+p(S \mid \theta) = \prod_{i=1}^{m} p(x_i \mid \theta) = \theta^{3} (1 - \theta)^2 = \theta^{3} (1 - 2\theta + \theta^{2}) = \theta^{3} - 2\theta^{4} + \theta^{5}.
 $$
 
-### 1. The BMMSE estimate
+### 9.1 The BMMSE estimate
 
 Apply the posterior-mean formula with $p(\theta) = 1$ on $[0, 1]$:
 
 $$
 \hat{\theta}_{\text{BMMSE}}(S)
 = \frac{\int_0^1 \theta\, p(\theta)\, p(S \mid \theta)\, d\theta}{\int_0^1 p(\theta)\, p(S \mid \theta)\, d\theta}
-= \frac{\int_0^1 \left(\theta^4 - 2\theta^5 + \theta^6\right) d\theta}{\int_0^1 \left(\theta^3 - 2\theta^4 + \theta^5\right) d\theta}.
+= \frac{\int_0^1 \left(\theta^{4} - 2\theta^{5} + \theta^{6}\right) d\theta}{\int_0^1 \left(\theta^{3} - 2\theta^{4} + \theta^{5}\right) d\theta}.
 $$
 
 Integrate term by term:
 
 $$
 \hat{\theta}_{\text{BMMSE}}(S)
-= \frac{\left[\frac{\theta^5}{5} - 2\frac{\theta^6}{6} + \frac{\theta^7}{7}\right]_0^1}{\left[\frac{\theta^4}{4} - 2\frac{\theta^5}{5} + \frac{\theta^6}{6}\right]_0^1}
+= \frac{\left[\frac{\theta^{5}}{5} - 2\frac{\theta^{6}}{6} + \frac{\theta^{7}}{7}\right]_0^1}{\left[\frac{\theta^{4}}{4} - 2\frac{\theta^{5}}{5} + \frac{\theta^{6}}{6}\right]_0^1}
 = \frac{\frac{1}{5} - \frac{1}{3} + \frac{1}{7}}{\frac{1}{4} - \frac{2}{5} + \frac{1}{6}}.
 $$
 
@@ -399,7 +399,7 @@ $$
 \boxed{\;\hat{\theta}_{\text{BMMSE}}(S) = \frac{1/105}{1/60} = \frac{60}{105} = \frac{4}{7} \approx 0.571.\;}
 $$
 
-### 2. The MAP and ML estimates
+### 9.2 The MAP and ML estimates
 
 The prior is uniform, so $\ln p(\theta) = 0$ on $[0, 1]$, and MAP and ML share the same objective:
 
@@ -423,7 +423,7 @@ $$
 \boxed{\;\hat{\theta} = \frac{3}{5} = 0.6.\;}
 $$
 
-### Reading the answer
+### 9.3 Reading the answer
 
 - The ML/MAP estimate $0.6$ is the **empirical fraction of zeros**, $3/5$: exactly what the data says.
 - The BMMSE estimate $0.571$ is pulled **toward $0.5$**, the mean of the uniform prior. The prior adds "soft" information, so the Bayesian estimate is more conservative.
@@ -431,11 +431,11 @@ $$
 
 > **Exam note.** A frequent short question is "why are MAP and ML equal here?". The answer is one sentence: *because the prior is uniform, so $\ln p(\theta)$ is constant and drops out of the maximization.*
 
-## Related Exam Questions
+## 10. Related Exam Questions
 
 These come from Sheet 2 and the 2025 midterm. The posted exams are ML-heavy, so several of the questions below are ML questions that also serve as the preview of Lecture 6. Try each before reading the solution.
 
-### Sheet 2 Question 4 (binary data, ML)
+### 10.1 Sheet 2 Question 4 (binary data, ML)
 
 *Given i.i.d. binary data with $\Pr(x = 1) = \theta$, and $m$ samples of which $k$ are ones, find $\hat{\theta}_{\text{ML}}$.*
 
@@ -458,7 +458,7 @@ $$
 
 This is the same computation as the Bernoulli example's ML part: the ML estimate is the observed frequency of ones.
 
-### Sheet 2 Question 1 (exponential, ML)
+### 10.2 Sheet 2 Question 1 (exponential, ML)
 
 *Given $p(x \mid \theta) = \theta e^{-\theta x}$ for $x \ge 0$, find $\hat{\theta}_{\text{ML}}$.*
 
@@ -472,13 +472,13 @@ $$
 \boxed{\;\hat{\theta}_{\text{ML}} = \frac{m}{\sum_i x_i} = \frac{1}{\bar{x}}.\;}
 $$
 
-The ML estimate is the reciprocal of the sample mean. (The second derivative $-m/\theta^2 < 0$ confirms a maximum.)
+The ML estimate is the reciprocal of the sample mean. (The second derivative $-m/\theta^{2} < 0$ confirms a maximum.)
 
-### Midterm 2025 Question 3a (ML and MAP with a prior)
+### 10.3 Midterm 2025 Question 3a (ML and MAP with a prior)
 
-*Given $p(x \mid \theta) = 2\theta x\, e^{-\theta x^2}$ for $x \ge 0$ and $m$ i.i.d. samples, find the ML estimate. Then, with the prior $p(\theta) = 3 e^{-3\theta}$, find the MAP estimate.*
+*Given $p(x \mid \theta) = 2\theta x\, e^{-\theta x^{2}}$ for $x \ge 0$ and $m$ i.i.d. samples, find the ML estimate. Then, with the prior $p(\theta) = 3 e^{-3\theta}$, find the MAP estimate.*
 
-The log-likelihood is $\ln p(x \mid \theta) = \ln 2 + \ln \theta + \ln x - \theta x^2$, so
+The log-likelihood is $\ln p(x \mid \theta) = \ln 2 + \ln \theta + \ln x - \theta x^{2}$, so
 
 $$
 \ln L(\theta) = m \ln(2\theta) + \sum_i \ln x_i - \theta \sum_i x_i^2
@@ -496,9 +496,9 @@ $$
 \boxed{\;\hat{\theta}_{\text{MAP}} = \frac{m}{\sum_i x_i^2 + 3}.\;}
 $$
 
-The prior $3e^{-3\theta}$ behaves like **three extra pseudo-observations** of $x^2$ in the denominator, shrinking the estimate toward zero. The full treatment, together with the EM continuation (Midterm Q3b), is in the [Lecture 7 notes](/tfml/lecture/7).
+The prior $3e^{-3\theta}$ behaves like **three extra pseudo-observations** of $x^{2}$ in the denominator, shrinking the estimate toward zero. The full treatment, together with the EM continuation (Midterm Q3b), is in the [Lecture 7 notes](/tfml/lecture/7).
 
-### AI practice questions (generated for this site)
+### 10.4 AI practice questions (generated for this site)
 
 These are not from the posted materials. They drill the estimator definitions.
 
@@ -518,7 +518,7 @@ $$
 
 *Solution.* Squared error → BMMSE (posterior mean); absolute error → BMMAE (posterior median); uniform error → BMMUE/MAP (posterior mode).
 
-## Common Mistakes
+## 11. Common Mistakes
 
 - **Forgetting that BMMSE is the mean, not the mode.** The squared-error cost gives $E[\theta \mid S]$. The mode is the MAP estimator, which comes from the uniform cost.
 - **Calling MAP "Bayesian ML".** MAP *is* Bayesian (it uses a prior); it becomes ML only when the prior is flat.
@@ -528,7 +528,7 @@ $$
 - **Sign slip in the Lp norm.** $\lVert v \rVert_2^2 = \sum_i v[i]^2$ (no square root); the norm itself has the square root.
 - **Assuming unbiasedness for free.** ML is not automatically unbiased; the variance estimate in Lecture 6 is a famous counterexample.
 
-## Summary and Exam Recipe
+## 12. Summary and Exam Recipe
 
 **Key formulas**
 

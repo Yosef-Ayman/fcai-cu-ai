@@ -84,20 +84,20 @@ quiz:
 
 So far every density we estimated was a single Gaussian. Real data often looks like **several blobs at once**: two clusters, three modes. The **Gaussian Mixture Model (GMM)** says that a sample x is produced in two steps:
 
-1. Nature picks a component `k ∈ {1, …, K}` with probability `α_k` (the **mixing weight**), where `Σ_k α_k = 1`.
-2. Given that component, x is drawn from a Gaussian `N(μ_k, σ²_k)`.
+1. Nature picks a component $k \in {1, …, K}$ with probability $\alpha_k$ (the **mixing weight**), where $\sum_k \alpha_k = 1$.
+2. Given that component, x is drawn from a Gaussian $N(\mu_k, \sigma^{2}_k)$.
 
-The component identity `k` is **hidden**: we observe x, but never which component generated it. This is exactly the hidden-variable setting, and it is what makes the whole lecture interesting.
+The component identity $k$ is **hidden**: we observe x, but never which component generated it. This is exactly the hidden-variable setting, and it is what makes the whole lecture interesting.
 
 The **complete data** density (x together with its label k) factorizes:
 
-`p(x, k | θ) = p(k | θ) · p(x | k, θ) = α_k · N(x | μ_k, σ²_k)`
+$p(x, k | \theta) = p(k | \theta) \, p(x | k, \theta) = \alpha_k \, N(x | \mu_k, \sigma^{2}_k)$
 
 Marginalizing out the hidden k gives the density of what we actually see:
 
-`p(x | θ) = Σ_k p(x, k | θ) = Σ_k α_k · N(x | μ_k, σ²_k)`
+$p(x | \theta) = \sum_k p(x, k | \theta) = \sum_k \alpha_k \, N(x | \mu_k, \sigma^{2}_k)$
 
-The full parameter vector is `θ = {α_k, μ_k, σ²_k}` for `k = 1, …, K`, subject to the constraint `Σ_k α_k = 1`.
+The full parameter vector is $\theta = {\alpha_k, \mu_k, \sigma^{2}_k}$ for $k = 1, …, K$, subject to the constraint $\sum_k \alpha_k = 1$.
 
 <svg viewBox="0 0 320 170" role="img" aria-label="A mixture density made of two Gaussian components" className="mx-auto my-6 w-full max-w-md">
   <line x1="20" y1="140" x2="300" y2="140" stroke="currentColor" strokeWidth="1.5" />
@@ -109,24 +109,24 @@ The full parameter vector is `θ = {α_k, μ_k, σ²_k}` for `k = 1, …, K`, su
   <text x="120" y="160" textAnchor="middle" fontSize="11" fill="currentColor">observed p(x | θ) = α₁N₁ + α₂N₂</text>
 </svg>
 
-For m i.i.d. samples `S = {x_1, …, x_m}`, the likelihood is
+For m i.i.d. samples $S = {x_{1}, …, x_{m}}$, the likelihood is
 
-`p(S | θ) = Π_i p(x_i | θ) = Π_i Σ_k α_k · N(x_i | μ_k, σ²_k)`
+$p(S | \theta) = Π_i p(x_{i} | \theta) = Π_i \sum_k \alpha_k \, N(x_{i} | \mu_k, \sigma^{2}_k)$
 
 ## 2. Why Maximum Likelihood Has No Closed Form
 
 Take the log of the likelihood:
 
-`ln p(S | θ) = Σ_i ln Σ_k α_k · N(x_i | μ_k, σ²_k)`
+$\ln p(S | \theta) = \sum_i \ln \sum_k \alpha_k \, N(x_{i} | \mu_k, \sigma^{2}_k)$
 
 In the single-Gaussian case (Lecture 6) the log attacked only one exponential, the sum over samples and the derivative were separable, and we got the sample mean and sample variance in closed form.
 
 Here the log attacks **a sum over components**, and this makes all the difference:
 
-- The derivative with respect to `μ_k` contains `N(x_i | μ_k, σ²_k)` inside a sum that also involves every **other** component `j ≠ k` through the denominator `p(x_i | θ)`.
-- Solving `∂ ln p / ∂ μ_k = 0` gives an **implicit** equation where `μ_k` appears on both sides in a non-trivial way. There is no closed-form solution.
+- The derivative with respect to $\mu_k$ contains $N(x_{i} | \mu_k, \sigma^{2}_k)$ inside a sum that also involves every **other** component $j \ne k$ through the denominator $p(x_{i} | \theta)$.
+- Solving $∂ \ln p / ∂ \mu_k = 0$ gives an **implicit** equation where $\mu_k$ appears on both sides in a non-trivial way. There is no closed-form solution.
 
-> **Exam note.** "Why does ML fail / have no closed form for the GMM?" — the expected answer is: *because of the log of a sum*, `ln Σ_k α_k N(x_i | μ_k, σ²_k)`, which couples all the parameters of all the components together.
+> **Exam note.** "Why does ML fail / have no closed form for the GMM?" — the expected answer is: *because of the log of a sum*, $\ln \sum_k \alpha_k N(x_{i} | \mu_k, \sigma^{2}_k)$, which couples all the parameters of all the components together.
 
 If we somehow **knew the hidden labels**, everything would separate again (Section 3). Since we do not, we need an iterative method: **Expectation–Maximization (EM)**.
 
@@ -134,101 +134,101 @@ If we somehow **knew the hidden labels**, everything would separate again (Secti
 
 ### 3.1 What we wish we had
 
-Suppose the labels `K = {k_1, …, k_m}` were known. Then
+Suppose the labels $K = {k_{1}, …, k_{m}}$ were known. Then
 
-`ln p(S, K | θ) = Σ_i ln α_{k_i} − (1/(2σ²_{k_i})) (x_i − μ_{k_i})² − (1/2) ln(2π σ²_{k_i})`
+$\ln p(S, K | \theta) = \sum_i \ln \alpha_{k_{i}} - (1/(2\sigma^{2}_{k_{i}})) (x_{i} - \mu_{k_{i}})^2 - (1/2) \ln(2\pi \sigma^{2}_{k_{i}})$
 
-is **separable**: each parameter group `α_k, μ_k, σ²_k` has its own equation, and we could solve it in closed form (sample mean and variance per component, α_k = fraction of samples in component k).
+is **separable**: each parameter group $\alpha_k, \mu_k, \sigma^{2}_k$ has its own equation, and we could solve it in closed form (sample mean and variance per component, α_k = fraction of samples in component k).
 
 ### 3.2 The auxiliary function Q
 
-EM replaces the unknown labels with their posterior distribution given the data and the **current** parameter estimate `θ^(t)`:
+EM replaces the unknown labels with their posterior distribution given the data and the **current** parameter estimate $\theta^{(t)}$:
 
-`Q(θ, θ^(t)) = E[ ln p(S, K | θ) | S, θ^(t) ] = Σ_K p(K | S, θ^(t)) · ln p(S, K | θ)`
+$Q(\theta, \theta^{(t)}) = E[ \ln p(S, K | \theta) | S, \theta^{(t)} ] = \sum_K p(K | S, \theta^{(t)}) \, \ln p(S, K | \theta)$
 
 Expanded over samples and components:
 
-`Q(θ, θ^(t)) = Σ_i Σ_k γ_i(k) · ln p(x_i, k | θ)`
+$Q(\theta, \theta^{(t)}) = \sum_i \sum_k \gamma_i(k) \, \ln p(x_{i}, k | \theta)$
 
-where the weights `γ_i(k)` are defined in Section 4. Since `θ^(t)` is fixed inside Q, the function Q is a **deterministic function of θ** that we can maximize by ordinary calculus.
+where the weights $\gamma_i(k)$ are defined in Section 4. Since $\theta^{(t)}$ is fixed inside Q, the function Q is a **deterministic function of θ** that we can maximize by ordinary calculus.
 
 ### 3.3 Jensen and the lower bound
 
-The key property, obtained by applying **Jensen's inequality** `ln E[z] ≥ E[ln z]` (valid because ln is concave), is:
+The key property, obtained by applying **Jensen's inequality** $\ln E[z] \ge E[\ln z]$ (valid because ln is concave), is:
 
-`ln p(S | θ) ≥ Q(θ, θ^(t)) + constant`
+$\ln p(S | \theta) \ge Q(\theta, \theta^{(t)}) + constant$
 
 The constant does not depend on θ. Therefore:
 
 > **Any θ that increases Q also increases (never decreases) the true log-likelihood.**
 
-This is the theoretical heart of EM: instead of maximizing the impossible `ln p(S | θ)` directly, we repeatedly maximize a lower bound Q that **is** tractable, and the true objective is dragged upwards behind it.
+This is the theoretical heart of EM: instead of maximizing the impossible $\ln p(S | \theta)$ directly, we repeatedly maximize a lower bound Q that **is** tractable, and the true objective is dragged upwards behind it.
 
 ## 4. The Responsibilities γ (the E-Step)
 
 The weight of sample i under component k is the posterior probability of that component given the sample and the current estimate:
 
-`γ_i(k) = p(k | x_i, θ^(t)) = α_k^(t) · p(x_i | k, θ^(t)) / p(x_i | θ^(t))`
+$\gamma_i(k) = p(k | x_{i}, \theta^{(t)}) = \alpha_k^{t} \, p(x_{i} | k, \theta^{(t)}) / p(x_{i} | \theta^{(t)})$
 
-`γ_i(k) = α_k^(t) · N(x_i | μ_k^(t), σ²_k^(t)) / Σ_j α_j^(t) · N(x_i | μ_j^(t), σ²_j^(t))`
+$\gamma_i(k) = \alpha_k^{t} \, N(x_{i} | \mu_k^{t}, \sigma^{2}_k^{t}) / \sum_j \alpha_j^{t} \, N(x_{i} | \mu_j^{t}, \sigma^{2}_j^{t})$
 
 Properties:
 
-- `0 ≤ γ_i(k) ≤ 1` and for each fixed i, `Σ_k γ_i(k) = 1` (it is a posterior over components).
+- $0 \le \gamma_i(k) \le 1$ and for each fixed i, $\sum_k \gamma_i(k) = 1$ (it is a posterior over components).
 - It is a **soft assignment**: sample i is never fully owned by one component, it is split among them proportionally.
-- Computing all the `γ_i(k)` is the **E-step** (Expectation step): we fill in `p(K | S, θ^(t))`, the missing piece of Q.
+- Computing all the $\gamma_i(k)$ is the **E-step** (Expectation step): we fill in $p(K | S, \theta^{(t)})$, the missing piece of Q.
 
 > **Exam note.** The most common EM question in this course is "write the auxiliary function and the re-estimation formulas". The γ_i(k) with the Bayes formula above is always the first thing to write down.
 
 ## 5. The M-Step Updates
 
-The **M-step** maximizes `Q(θ, θ^(t))` with respect to θ, treating the γ's as constants. Write the Gaussian part explicitly:
+The **M-step** maximizes $Q(\theta, \theta^{(t)})$ with respect to θ, treating the γ's as constants. Write the Gaussian part explicitly:
 
-`Q = Σ_i Σ_k γ_i(k) · [ ln α_k − (1/(2σ²_k)) (x_i − μ_k)² − (1/2) ln(2π σ²_k) ]`
+$Q = \sum_i \sum_k \gamma_i(k) \, [ \ln \alpha_k - (1/(2\sigma^{2}_k)) (x_{i} - \mu_k)^2 - (1/2) \ln(2\pi \sigma^{2}_k) ]$
 
 ### 5.1 The mixing weights: Lagrange multipliers
 
-The α_k cannot be maximized freely because of the constraint `Σ_k α_k = 1`. Use a **Lagrange multiplier** λ:
+The α_k cannot be maximized freely because of the constraint $\sum_k \alpha_k = 1$. Use a **Lagrange multiplier** λ:
 
-`L = Q + λ (1 − Σ_k α_k)`
+$L = Q + \lambda (1 - \sum_k \alpha_k)$
 
-`∂L/∂α_k = Σ_i γ_i(k) / α_k − λ = 0  →  α_k = (1/λ) Σ_i γ_i(k)`
+$∂L/∂\alpha_k = \sum_i \gamma_i(k) / \alpha_k - \lambda = 0 \to \alpha_k = (1/\lambda) \sum_i \gamma_i(k)$
 
-Sum both sides over k: `Σ_k α_k = (1/λ) Σ_k Σ_i γ_i(k) = (1/λ) Σ_i 1 = m/λ`. Since the left side equals 1, we get **λ = m**, and finally:
+Sum both sides over k: $\sum_k \alpha_k = (1/\lambda) \sum_k \sum_i \gamma_i(k) = (1/\lambda) \sum_i 1 = m/\lambda$. Since the left side equals 1, we get **λ = m**, and finally:
 
-`α_k = (1/m) Σ_i γ_i(k)`
+$\alpha_k = (1/m) \sum_i \gamma_i(k)$
 
 The new mixing weight of component k is simply the **average responsibility** it claims over all m samples.
 
 ### 5.2 The means
 
-Differentiate Q with respect to `μ_k`:
+Differentiate Q with respect to $\mu_k$:
 
-`∂Q/∂μ_k = Σ_i γ_i(k) · (x_i − μ_k) / σ²_k = 0`
+$∂Q/∂\mu_k = \sum_i \gamma_i(k) \, (x_{i} - \mu_k) / \sigma^{2}_k = 0$
 
-`μ_k = Σ_i γ_i(k) x_i / Σ_i γ_i(k)`
+$\mu_k = \sum_i \gamma_i(k) x_{i} / \sum_i \gamma_i(k)$
 
-A **γ-weighted average** of the samples. If component k owned sample i fully (`γ_i(k) = 1`) and nothing else, we would get back the plain sample mean.
+A **γ-weighted average** of the samples. If component k owned sample i fully ($\gamma_i(k) = 1$) and nothing else, we would get back the plain sample mean.
 
 ### 5.3 The variances
 
-Differentiate with respect to `σ²_k` (write `v = σ²_k`):
+Differentiate with respect to $\sigma^{2}_k$ (write $v = \sigma^{2}_k$):
 
-`∂/∂v [ −(1/2) ln(2π v) − (x_i − μ_k)² / (2 v) ] = −1/(2v) + (x_i − μ_k)² / (2v²)`
+$∂/∂v [ -(1/2) \ln(2\pi v) - (x_{i} - \mu_k)^2 / (2 v) ] = -1/(2v) + (x_{i} - \mu_k)^2 / (2v^2)$
 
-Set the γ-weighted sum to zero and multiply by `2v²`:
+Set the γ-weighted sum to zero and multiply by $2v^2$:
 
-`σ²_k = Σ_i γ_i(k) (x_i − μ_k)² / Σ_i γ_i(k)`
+$\sigma^{2}_k = \sum_i \gamma_i(k) (x_{i} - \mu_k)^2 / \sum_i \gamma_i(k)$
 
-Same shape as the mean: a γ-weighted average, now of the squared deviations around the **new** mean `μ_k`.
+Same shape as the mean: a γ-weighted average, now of the squared deviations around the **new** mean $\mu_k$.
 
 ### 5.4 The multivariate case
 
-For a GMM in d dimensions with mean vector `μ_k` and covariance matrix `C_k`, the same derivation gives:
+For a GMM in d dimensions with mean vector $\mu_k$ and covariance matrix $C_{k}$, the same derivation gives:
 
-`μ_k = Σ_i γ_i(k) x_i / Σ_i γ_i(k)`
+$\mu_k = \sum_i \gamma_i(k) x_{i} / \sum_i \gamma_i(k)$
 
-`C_k = Σ_i γ_i(k) (x_i − μ_k)(x_i − μ_k)ᵀ / Σ_i γ_i(k)`
+$C_{k} = \sum_i \gamma_i(k) (x_{i} - \mu_k)(x_{i} - \mu_k)^{\top} / \sum_i \gamma_i(k)$
 
 The covariance is a γ-weighted average of outer products, in complete analogy with the 1-D formula.
 
@@ -236,42 +236,42 @@ The covariance is a γ-weighted average of outer products, in complete analogy w
 
 Putting the two steps together:
 
-1. **Initialize** `θ^(0)` at random (e.g. random α, μ, σ²; or the output of k-means).
-2. **E-step**: with the current `θ^(t)`, compute all responsibilities `γ_i(k) = p(k | x_i, θ^(t))`.
-3. **M-step**: update `α_k = (1/m) Σ_i γ_i(k)`, `μ_k = Σ_i γ_i(k) x_i / Σ_i γ_i(k)`, `σ²_k = Σ_i γ_i(k)(x_i − μ_k)² / Σ_i γ_i(k)`. This gives `θ^(t+1)`.
-4. **Stop** when the log-likelihood stops improving: `| ln p(S | θ^(t)) − ln p(S | θ^(t+1)) | < ε`.
+1. **Initialize** $\theta^{(0)}$ at random (e.g. random α, μ, σ²; or the output of k-means).
+2. **E-step**: with the current $\theta^{(t)}$, compute all responsibilities $\gamma_i(k) = p(k | x_{i}, \theta^{(t)})$.
+3. **M-step**: update $\alpha_k = (1/m) \sum_i \gamma_i(k)$, $\mu_k = \sum_i \gamma_i(k) x_{i} / \sum_i \gamma_i(k)$, $\sigma^{2}_k = \sum_i \gamma_i(k)(x_{i} - \mu_k)^2 / \sum_i \gamma_i(k)$. This gives $\theta^{(t+1)}$.
+4. **Stop** when the log-likelihood stops improving: $| \ln p(S | \theta^{(t)}) - \ln p(S | \theta^{(t+1)}) | < \epsilon$.
 
 Two facts worth remembering:
 
-- **Monotonic improvement.** By Jensen's bound (Section 3.3), each iteration can only increase `ln p(S | θ)`. EM never makes the fit worse.
-- **Free log-likelihood.** `ln p(S | θ) = Σ_i ln Σ_k p(x_i, k | θ)` is computed anyway as part of the E-step (it is the denominator of γ), so it comes as a by-product at every iteration.
+- **Monotonic improvement.** By Jensen's bound (Section 3.3), each iteration can only increase $\ln p(S | \theta)$. EM never makes the fit worse.
+- **Free log-likelihood.** $\ln p(S | \theta) = \sum_i \ln \sum_k p(x_{i}, k | \theta)$ is computed anyway as part of the E-step (it is the denominator of γ), so it comes as a by-product at every iteration.
 - **Local optimum.** EM converges to a stationary point, not necessarily the global maximum. Different initializations can give different final models, which is why random restarts or k-means initialization are used.
 
 ## 7. Evaluating Estimators: MSE, Bias, MVUE and the CRLB
 
-This part is **non-Bayesian**: we use the likelihood `p(x | θ)` only, and we ask how good a given estimator `θ̂` is. The quality measure is the **mean square error**, computed based on `p(x | θ)`:
+This part is **non-Bayesian**: we use the likelihood $p(x | \theta)$ only, and we ask how good a given estimator $\hat{\theta}$ is. The quality measure is the **mean square error**, computed based on $p(x | \theta)$:
 
-`MSE(θ̂) = E[ (θ̂ − θ)² | θ ]`, written simply as `E[ (θ̂ − θ)² ]`
+$MSE(\hat{\theta}) = E[ (\hat{\theta} - \theta)^2 | \theta ]$, written simply as $E[ (\hat{\theta} - \theta)^2 ]$
 
 ### 7.1 The bias–variance decomposition
 
-Add and subtract `E[θ̂]` inside the square and expand:
+Add and subtract $E[\hat{\theta}]$ inside the square and expand:
 
-`MSE(θ̂) = E[ (θ̂ − E[θ̂])² ] + 2 E[ (θ̂ − E[θ̂]) (E[θ̂] − θ) ] + E[ (E[θ̂] − θ)² ]`
+$MSE(\hat{\theta}) = E[ (\hat{\theta} - E[\hat{\theta}])^2 ] + 2 E[ (\hat{\theta} - E[\hat{\theta}]) (E[\hat{\theta}] - \theta) ] + E[ (E[\hat{\theta}] - \theta)^2 ]$
 
-The middle (cross) term vanishes because `θ̂ − E[θ̂]` has zero mean, leaving:
+The middle (cross) term vanishes because $\hat{\theta} - E[\hat{\theta}]$ has zero mean, leaving:
 
-`MSE(θ̂) = var(θ̂) + b²(θ̂)`
+$MSE(\hat{\theta}) = var(\hat{\theta}) + b^{2}(\hat{\theta})$
 
 where the **bias** of the estimator is
 
-`b(θ̂) = E[θ̂] − θ`
+$b(\hat{\theta}) = E[\hat{\theta}] - \theta$
 
 Three situations to recognize:
 
-- `E[θ̂] > θ` → `b(θ̂)` is positive: the estimator systematically overshoots.
-- `E[θ̂] = θ` → `b(θ̂) = 0`: the estimator is **unbiased**.
-- `b(θ̂) = 0` but `var(θ̂)` is large: correct on average, yet unreliable sample by sample.
+- $E[\hat{\theta}] > \theta$ → $b(\hat{\theta})$ is positive: the estimator systematically overshoots.
+- $E[\hat{\theta}] = \theta$ → $b(\hat{\theta}) = 0$: the estimator is **unbiased**.
+- $b(\hat{\theta}) = 0$ but $var(\hat{\theta})$ is large: correct on average, yet unreliable sample by sample.
 
 ### 7.2 The optimum and its limits
 
@@ -281,24 +281,24 @@ How low can the variance of an unbiased estimator go? The **Cramér–Rao lower 
 
 | Quantity | Formula | Meaning |
 | --- | --- | --- |
-| MSE | `E[(θ̂ − θ)²]` | total average squared error |
-| Variance | `var(θ̂)` | spread of the estimator |
-| Bias | `b(θ̂) = E[θ̂] − θ` | systematic error |
-| Decomposition | `MSE = var + b²` | error = spread + squared systematic error |
-| MVUE | minimum `var` with `b = 0` | best unbiased estimator |
-| CRLB | lower bound on `var(θ̂)` | no unbiased estimator can beat it |
+| MSE | $E[(\hat{\theta} - \theta)^2]$ | total average squared error |
+| Variance | $var(\hat{\theta})$ | spread of the estimator |
+| Bias | $b(\hat{\theta}) = E[\hat{\theta}] - \theta$ | systematic error |
+| Decomposition | $MSE = var + b^{2}$ | error = spread + squared systematic error |
+| MVUE | minimum $var$ with $b = 0$ | best unbiased estimator |
+| CRLB | lower bound on $var(\hat{\theta})$ | no unbiased estimator can beat it |
 
 ## 8. Non-Parametric Density Estimation
 
-Everything so far assumed a **parametric form** (a Gaussian, a GMM) with parameters θ to estimate. **Non-parametric methods** drop that assumption: they estimate `p(x | y)` **directly from the dataset of training samples**, using no fixed formula.
+Everything so far assumed a **parametric form** (a Gaussian, a GMM) with parameters θ to estimate. **Non-parametric methods** drop that assumption: they estimate $p(x | y)$ **directly from the dataset of training samples**, using no fixed formula.
 
 The basic tool is the **window-based estimator**:
 
-`p(x) = k / (n h)`
+$p(x) = k / (n h)$
 
-- `k` = number of training samples falling inside the window around x
-- `n` = total number of samples
-- `h` = window size
+- $k$ = number of training samples falling inside the window around x
+- $n$ = total number of samples
+- $h$ = window size
 
 The intuition: the fraction of samples in a small window is the density there, divided by the window volume.
 
@@ -311,23 +311,23 @@ There are two families of window-based estimators, depending on **which quantity
 
 ### 8.1 Worked example
 
-Given the i.i.d. dataset `S = {2, 3, 4, 10, 11}` (so `n = 5`), find `p(x = 5)` and `p(x = 3.5)`.
+Given the i.i.d. dataset $S = {2, 3, 4, 10, 11}$ (so $n = 5$), find $p(x = 5)$ and $p(x = 3.5)$.
 
-**Parzen window with h = 4.** The window is `[x − 2, x + 2]`, always of size 4:
+**Parzen window with h = 4.** The window is $[x - 2, x + 2]$, always of size 4:
 
-- At `x = 5`: window `[3, 7]` contains the samples `3, 4`, so `k = 2`:
-  `p(5) = k / (n h) = 2 / (5 · 4) = 2/20 = 0.1`
-- At `x = 3.5`: window `[1.5, 5.5]` contains `2, 3, 4`, so `k = 3`:
-  `p(3.5) = 3 / (5 · 4) = 3/20 = 0.15`
+- At $x = 5$: window $[3, 7]$ contains the samples $3, 4$, so $k = 2$:
+  $p(5) = k / (n h) = 2 / (5 \, 4) = 2/20 = 0.1$
+- At $x = 3.5$: window $[1.5, 5.5]$ contains $2, 3, 4$, so $k = 3$:
+  $p(3.5) = 3 / (5 \, 4) = 3/20 = 0.15$
 
 Same h everywhere, different k: exactly the Parzen philosophy.
 
-**k_n-nearest-neighbor with k = 3.** Now k = 3 is fixed and the window grows until it captures the 3 nearest samples. Its size is `h = 2 × d`, where `d` is the distance to the 3rd nearest neighbor (the window is centered on x, so it extends `d` on each side):
+**k_n-nearest-neighbor with k = 3.** Now k = 3 is fixed and the window grows until it captures the 3 nearest samples. Its size is $h = 2 \times d$, where $d$ is the distance to the 3rd nearest neighbor (the window is centered on x, so it extends $d$ on each side):
 
-- At `x = 5`: distances are `4 → 1`, `3 → 2`, `2 → 3`, `10 → 5`, `11 → 6`. The 3rd nearest is the sample 2 at distance 3, so the window is `[2, 8]` and `h = 6`:
-  `p(5) = 3 / (5 · 6) = 3/30 = 0.1`
-- At `x = 3.5`: distances are `4 → 0.5`, `3 → 0.5`, `2 → 1.5`, `10 → 6.5`, `11 → 7.5`. The 3rd nearest is again the sample 2, at distance 1.5, so the window is `[2, 5]` and `h = 3`:
-  `p(3.5) = 3 / (5 · 3) = 3/15 = 0.2`
+- At $x = 5$: distances are $4 \to 1$, $3 \to 2$, $2 \to 3$, $10 \to 5$, $11 \to 6$. The 3rd nearest is the sample 2 at distance 3, so the window is $[2, 8]$ and $h = 6$:
+  $p(5) = 3 / (5 \, 6) = 3/30 = 0.1$
+- At $x = 3.5$: distances are $4 \to 0.5$, $3 \to 0.5$, $2 \to 1.5$, $10 \to 6.5$, $11 \to 7.5$. The 3rd nearest is again the sample 2, at distance 1.5, so the window is $[2, 5]$ and $h = 3$:
+  $p(3.5) = 3 / (5 \, 3) = 3/15 = 0.2$
 
 Same k everywhere, different h: exactly the k_n-NN philosophy. Notice how in the dense region around 3.5 the window shrinks (more local detail), while around 5 it stretches to gather the same 3 samples.
 
@@ -335,159 +335,159 @@ Same k everywhere, different h: exactly the k_n-NN philosophy. Notice how in the
 
 These come from the 2025 midterm and Sheet 2. Try each one yourself before reading the solution.
 
-### Midterm 2025 Question 3 Part a
+### 9.1 Midterm 2025 Question 3 Part a
 
-Given `p(x | θ) = 2θx · e^(−θx²)` for `x ≥ 0` and m i.i.d. samples. Find the ML estimate. Then, with prior `p(θ) = 3 e^(−3θ)`, find the MAP estimate.
+Given $p(x | \theta) = 2\theta x \, e^{-\theta x^{2}}$ for $x \ge 0$ and m i.i.d. samples. Find the ML estimate. Then, with prior $p(\theta) = 3 e^{-3\theta}$, find the MAP estimate.
 
 **(i) Maximum likelihood.** The log-likelihood for one sample:
 
-`ln p(x | θ) = ln 2 + ln θ + ln x − θ x²`
+$\ln p(x | \theta) = \ln 2 + \ln \theta + \ln x - \theta x^{2}$
 
 For m samples:
 
-`ln L(θ) = m ln(2θ) + Σ_i ln x_i − θ Σ_i x_i²`
+$\ln L(\theta) = m \ln(2\theta) + \sum_i \ln x_{i} - \theta \sum_i x_i^2$
 
-Derivative (the `ln x_i` term is constant in θ):
+Derivative (the $\ln x_i$ term is constant in θ):
 
-`d ln L / dθ = m/θ − Σ_i x_i² = 0`
+$d \ln L / d\theta = m/\theta - \sum_i x_i^2 = 0$
 
-`θ̂_ML = m / Σ_i x_i²`
+$\hat{\theta}_ML = m / \sum_i x_i^2$
 
-Check that it is a maximum: the second derivative is `−m/θ² < 0`. ✓
+Check that it is a maximum: the second derivative is $-m/\theta^{2} < 0$. ✓
 
-**(ii) MAP.** The log-posterior adds the log-prior `ln 3 − 3θ`:
+**(ii) MAP.** The log-posterior adds the log-prior $\ln 3 - 3\theta$:
 
-`ln p(θ | S) ∝ m ln(2θ) + Σ_i ln x_i − θ Σ_i x_i² + ln 3 − 3θ`
+$\ln p(\theta | S) \propto m \ln(2\theta) + \sum_i \ln x_{i} - \theta \sum_i x_i^2 + \ln 3 - 3\theta$
 
 Derivative:
 
-`m/θ − Σ_i x_i² − 3 = 0`
+$m/\theta - \sum_i x_i^2 - 3 = 0$
 
-`θ̂_MAP = m / (Σ_i x_i² + 3)`
+$\hat{\theta}_MAP = m / (\sum_i x_i^2 + 3)$
 
-Interpretation: the prior `3 e^(−3θ)` acts like 3 extra pseudo-observations of `x²` added to the sum in the denominator, shrinking the estimate. This mirrors exactly the exam-style pairing of ML and MAP from Lecture 6.
+Interpretation: the prior $3 e^{-3\theta}$ acts like 3 extra pseudo-observations of $x^2$ added to the sum in the denominator, shrinking the estimate. This mirrors exactly the exam-style pairing of ML and MAP from Lecture 6.
 
-### Midterm 2025 Question 3 Part b
+### 9.2 Midterm 2025 Question 3 Part b
 
-The complete-data model is `p(x, k | θ) = 2 α_k θ_k x · e^(−θ_k x²)` for `x ≥ 0`, `k ∈ {1, …, K}`, with `Σ_k α_k = 1`. Write the auxiliary function of EM and identify the responsibilities.
+The complete-data model is $p(x, k | \theta) = 2 \alpha_k \theta_k x \, e^{-\theta_k x^{2}}$ for $x \ge 0$, $k \in {1, …, K}$, with $\sum_k \alpha_k = 1$. Write the auxiliary function of EM and identify the responsibilities.
 
-**(The responsibilities.)** With Bayes' rule at the current estimate `θ^(t)`:
+**(The responsibilities.)** With Bayes' rule at the current estimate $\theta^{(t)}$:
 
-`γ_i(k) = p(k | x_i, θ^(t)) = α_k^(t) θ_k^(t) x_i e^(−θ_k^(t) x_i²) / Σ_j α_j^(t) θ_j^(t) x_i e^(−θ_j^(t) x_i²)`
+$\gamma_i(k) = p(k | x_{i}, \theta^{(t)}) = \alpha_k^{t} \theta_k^{t} x_{i} e^{-\theta_k^{t} x_i^2} / \sum_j \alpha_j^{t} \theta_j^{t} x_{i} e^{-\theta_j^{t} x_i^2}$
 
-(The factor `2 x_i` cancels between numerator and denominator.)
+(The factor $2 x_i$ cancels between numerator and denominator.)
 
-**(The auxiliary function.)** Take the log of the complete-data density, `ln p(x_i, k | θ) = ln α_k + ln θ_k + ln(2 x_i) − θ_k x_i²`, and average it under the posterior `p(k | x_i, θ^(t))`, i.e. weight each term by `γ_i(k)`:
+**(The auxiliary function.)** Take the log of the complete-data density, $\ln p(x_{i}, k | \theta) = \ln \alpha_k + \ln \theta_k + \ln(2 x_{i}) - \theta_k x_i^2$, and average it under the posterior $p(k | x_{i}, \theta^{(t)})$, i.e. weight each term by $\gamma_i(k)$:
 
-`Q(θ, θ^(t)) = Σ_i Σ_k γ_i(k) · [ ln α_k + ln θ_k + ln(2 x_i) − θ_k x_i² ]`
+$Q(\theta, \theta^{(t)}) = \sum_i \sum_k \gamma_i(k) \, [ \ln \alpha_k + \ln \theta_k + \ln(2 x_{i}) - \theta_k x_i^2 ]$
 
-Only the terms `ln α_k`, `ln θ_k` and `−θ_k x_i²` depend on θ; `ln(2 x_i)` is a constant and can be dropped when maximizing.
+Only the terms $\ln \alpha_k$, $\ln \theta_k$ and $-\theta_k x_i^2$ depend on θ; $\ln(2 x_{i})$ is a constant and can be dropped when maximizing.
 
 **(M-step updates.** Not asked explicitly, but one derivative away, and it is the natural follow-up:)
 
-- For `θ_k`: `∂Q/∂θ_k = Σ_i γ_i(k) (1/θ_k − x_i²) = 0`, so `θ_k = Σ_i γ_i(k) / Σ_i γ_i(k) x_i²`.
-- For `α_k` with the Lagrange multiplier exactly as in Section 5.1: `α_k = (1/m) Σ_i γ_i(k)`.
+- For $\theta_k$: $∂Q/∂\theta_k = \sum_i \gamma_i(k) (1/\theta_k - x_i^2) = 0$, so $\theta_k = \sum_i \gamma_i(k) / \sum_i \gamma_i(k) x_i^2$.
+- For $\alpha_k$ with the Lagrange multiplier exactly as in Section 5.1: $\alpha_k = (1/m) \sum_i \gamma_i(k)$.
 
-### Sheet 2 Question 6 (full solution given on the sheet)
+### 9.3 Sheet 2 Question 6 (full solution given on the sheet)
 
-The two-component complete-data model, for `x ≥ 0`, is
+The two-component complete-data model, for $x \ge 0$, is
 
-- `p(x, k = 0 | θ) = θ1 · θ2 · e^(−θ2 x)`
-- `p(x, k = 1 | θ) = (1 − θ1) · θ3 · e^(−θ3 x)`
+- $p(x, k = 0 | \theta) = \theta_{1} \, \theta_{2} \, e^{-\theta_{2} x}$
+- $p(x, k = 1 | \theta) = (1 - \theta_{1}) \, \theta_{3} \, e^{-\theta_{3} x}$
 
-So the mixing weights are `θ1` and `1 − θ1`, and the component parameters are `θ2` and `θ3`. Note this is the exponential form `θ e^(−θx)`, **without** the extra `x` factor of the midterm model.
+So the mixing weights are $\theta_{1}$ and $1 - \theta_{1}$, and the component parameters are $\theta_{2}$ and $\theta_{3}$. Note this is the exponential form $\theta e^{-\theta x}$, **without** the extra $x$ factor of the midterm model.
 
 **(Responsibilities.)**
 
-`γ_i(0) = θ1^(t) θ2^(t) e^(−θ2^(t) x_i) / [ θ1^(t) θ2^(t) e^(−θ2^(t) x_i) + (1 − θ1^(t)) θ3^(t) e^(−θ3^(t) x_i) ]`
+$\gamma_i(0) = \theta_{1}^{t} \theta_{2}^{t} e^{-\theta_{2}^{t} x_{i}} / [ \theta_{1}^{t} \theta_{2}^{t} e^{-\theta_{2}^{t} x_{i}} + (1 - \theta_{1}^{t}) \theta_{3}^{t} e^{-\theta_{3}^{t} x_{i}} ]$
 
-`γ_i(1) = 1 − γ_i(0)`
+$\gamma_i(1) = 1 - \gamma_i(0)$
 
-**(Auxiliary function.)** Log of the two complete-data densities: `ln θ1 + ln θ2 − θ2 x_i` and `ln(1 − θ1) + ln θ3 − θ3 x_i`. Weighted by the responsibilities:
+**(Auxiliary function.)** Log of the two complete-data densities: $\ln \theta_{1} + \ln \theta_{2} - \theta_{2} x_{i}$ and $\ln(1 - \theta_{1}) + \ln \theta_{3} - \theta_{3} x_{i}$. Weighted by the responsibilities:
 
-`Q(θ, θ^(t)) = Σ_i [ γ_i(0) (ln θ1 + ln θ2 − θ2 x_i) + γ_i(1) (ln(1 − θ1) + ln θ3 − θ3 x_i) ]`
+$Q(\theta, \theta^{(t)}) = \sum_i [ \gamma_i(0) (\ln \theta_{1} + \ln \theta_{2} - \theta_{2} x_{i}) + \gamma_i(1) (\ln(1 - \theta_{1}) + \ln \theta_{3} - \theta_{3} x_{i}) ]$
 
 **(Re-estimation formulas.** The sheet's final answers:)
 
-- `θ1 = (1/m) Σ_i γ_i(0)` — the Lagrange argument of Section 5.1, with only one free weight.
-- `θ2 = Σ_i γ_i(0) / Σ_i γ_i(0) x_i` — from `∂Q/∂θ2 = Σ_i γ_i(0) (1/θ2 − x_i) = 0`.
-- `θ3 = Σ_i γ_i(1) / Σ_i γ_i(1) x_i` — symmetrically from `∂Q/∂θ3 = 0`.
+- $\theta_{1} = (1/m) \sum_i \gamma_i(0)$ — the Lagrange argument of Section 5.1, with only one free weight.
+- $\theta_{2} = \sum_i \gamma_i(0) / \sum_i \gamma_i(0) x_{i}$ — from $∂Q/∂\theta_{2} = \sum_i \gamma_i(0) (1/\theta_{2} - x_{i}) = 0$.
+- $\theta_{3} = \sum_i \gamma_i(1) / \sum_i \gamma_i(1) x_{i}$ — symmetrically from $∂Q/∂\theta_{3} = 0$.
 
-Compare with Section 5: the mean-estimation formula `Σ γ x / Σ γ` and the weight formula `(1/m) Σ γ` are the same in every EM problem; only the shape of the density (here exponential instead of Gaussian, and `x_i` instead of `x_i²` in the denominator) changes.
+Compare with Section 5: the mean-estimation formula $\sum \gamma x / \sum \gamma$ and the weight formula $(1/m) \sum \gamma$ are the same in every EM problem; only the shape of the density (here exponential instead of Gaussian, and $x_{i}$ instead of $x_i^2$ in the denominator) changes.
 
-### Sheet 2 Question 7 (no solution on the sheet — worked out here)
+### 9.4 Sheet 2 Question 7 (no solution on the sheet — worked out here)
 
-The complete-data model is `p(x, k | θ) = α_k θ_k e^(−θ_k x)` for `x ≥ 0`, `k ∈ {1, …, K}`, `Σ_k α_k = 1`. This is the K-component generalization of Sheet 2 Q6.
+The complete-data model is $p(x, k | \theta) = \alpha_k \theta_k e^{-\theta_k x}$ for $x \ge 0$, $k \in {1, …, K}$, $\sum_k \alpha_k = 1$. This is the K-component generalization of Sheet 2 Q6.
 
 **(Responsibilities.)**
 
-`γ_i(k) = α_k^(t) θ_k^(t) e^(−θ_k^(t) x_i) / Σ_j α_j^(t) θ_j^(t) e^(−θ_j^(t) x_i)`
+$\gamma_i(k) = \alpha_k^{t} \theta_k^{t} e^{-\theta_k^{t} x_{i}} / \sum_j \alpha_j^{t} \theta_j^{t} e^{-\theta_j^{t} x_{i}}$
 
-**(Auxiliary function.)** `ln p(x_i, k | θ) = ln α_k + ln θ_k − θ_k x_i`, weighted:
+**(Auxiliary function.)** $\ln p(x_{i}, k | \theta) = \ln \alpha_k + \ln \theta_k - \theta_k x_{i}$, weighted:
 
-`Q(θ, θ^(t)) = Σ_i Σ_k γ_i(k) · [ ln α_k + ln θ_k − θ_k x_i ]`
+$Q(\theta, \theta^{(t)}) = \sum_i \sum_k \gamma_i(k) \, [ \ln \alpha_k + \ln \theta_k - \theta_k x_{i} ]$
 
 **(Re-estimation.)**
 
-- `α_k`: Lagrange multiplier as in Section 5.1 → `α_k = (1/m) Σ_i γ_i(k)`.
-- `θ_k`: `∂Q/∂θ_k = Σ_i γ_i(k) (1/θ_k − x_i) = 0` → `θ_k = Σ_i γ_i(k) / Σ_i γ_i(k) x_i`.
+- $\alpha_k$: Lagrange multiplier as in Section 5.1 → $\alpha_k = (1/m) \sum_i \gamma_i(k)$.
+- $\theta_k$: $∂Q/∂\theta_k = \sum_i \gamma_i(k) (1/\theta_k - x_{i}) = 0$ → $\theta_k = \sum_i \gamma_i(k) / \sum_i \gamma_i(k) x_{i}$.
 
 The recipe is identical to every other EM question: **Bayes for γ, weighted log-likelihood for Q, Lagrange for the weights, one derivative per component parameter.**
 
-### The Rest of Sheet 2 at a Glance
+### 9.5 The Rest of Sheet 2 at a Glance
 
 | Sheet 2 Q | Model | ML estimate |
 | --- | --- | --- |
-| Q1 | `p(x | θ) = θ e^(−θx)` | `θ̂ = m / Σ x_i = 1 / x̄` |
-| Q2 | `p(x | θ) = 2θx e^(−θx²)` | same as Midterm Q3a above |
+| Q1 | $p(x \mid \theta) = \theta e^{-\theta x}$ | $\hat{\theta} = m / \sum x_{i} = 1 / \bar{x}$ |
+| Q2 | $p(x \mid \theta) = 2\theta x e^{-\theta x^{2}}$ | same as Midterm Q3a above |
 | Q3 | naïve Gaussian (independent dimensions) | per-dimension sample mean and variance |
-| Q4 | binary, `Pr(1) = θ` | `θ̂` = fraction of ones in the data |
-| Q5 | uniform on `[0, θ]` | `θ̂ = max_i x_i` (likelihood `1/θ^m` inside, 0 outside) |
+| Q4 | binary, $Pr(1) = \theta$ | $\hat{\theta}$ = fraction of ones in the data |
+| Q5 | uniform on $[0, \theta]$ | $\hat{\theta} = \max_i x_{i}$ (likelihood $1/\theta^{m}$ inside, 0 outside) |
 
 ## 10. Common Mistakes
 
-- **Forgetting that γ depends on the old parameters.** `γ_i(k)` is always computed with `θ^(t)`, never with the parameters you are updating. Write the `(t)` superscripts.
-- **Confusing γ_i(k) with α_k.** `γ_i(k)` is a posterior over components for one sample (rows sum to 1); `α_k` is a mixing weight over samples (column average, `(1/m) Σ_i γ_i(k)`).
-- **Dropping the Lagrange multiplier step.** The `Σ α_k = 1` constraint is not optional; showing `λ = m` is part of the expected derivation.
-- **Using the wrong power of x in exponential models.** Midterm Q3 has `e^(−θ x²)` (so `x_i²` in the θ̂ denominator); Sheet 2 Q1/Q6/Q7 have `e^(−θ x)` (so `x_i`). Read the density carefully.
-- **Forgetting the factor 2 in `2θx e^(−θx²)`.** It matters for checking normalization, but not for the derivative — `ln 2` is constant in θ. Do not let it confuse you either way.
+- **Forgetting that γ depends on the old parameters.** $\gamma_i(k)$ is always computed with $\theta^{(t)}$, never with the parameters you are updating. Write the $(t)$ superscripts.
+- **Confusing γ_i(k) with α_k.** $\gamma_i(k)$ is a posterior over components for one sample (rows sum to 1); $\alpha_k$ is a mixing weight over samples (column average, $(1/m) \sum_i \gamma_i(k)$).
+- **Dropping the Lagrange multiplier step.** The $\sum \alpha_k = 1$ constraint is not optional; showing $\lambda = m$ is part of the expected derivation.
+- **Using the wrong power of x in exponential models.** Midterm Q3 has $e^{-\theta x^{2}}$ (so $x_i^2$ in the $\hat{\theta}$ denominator); Sheet 2 Q1/Q6/Q7 have $e^{-\theta x}$ (so $x_{i}$). Read the density carefully.
+- **Forgetting the factor 2 in $2\theta x e^{-\theta x^{2}}$.** It matters for checking normalization, but not for the derivative — $\ln 2$ is constant in θ. Do not let it confuse you either way.
 - **Thinking EM finds the global optimum.** It climbs to a local maximum and is sensitive to initialization.
-- **In the non-parametric formula, mixing up h and k.** Parzen: h constant, k variable. k_n-NN: k constant, h variable. Also, in k_n-NN the window extends the distance-to-kth-neighbor on **each side**, so `h = 2 × d`.
-- **Sign of the bias.** `b(θ̂) = E[θ̂] − θ`, not `θ − E[θ̂]`. A positive bias means overshooting.
-- **MSE decomposition sign.** It is `var + b²`, always a sum — the cross term vanishes, it does not subtract.
+- **In the non-parametric formula, mixing up h and k.** Parzen: h constant, k variable. k_n-NN: k constant, h variable. Also, in k_n-NN the window extends the distance-to-kth-neighbor on **each side**, so $h = 2 \times d$.
+- **Sign of the bias.** $b(\hat{\theta}) = E[\hat{\theta}] - \theta$, not $\theta - E[\hat{\theta}]$. A positive bias means overshooting.
+- **MSE decomposition sign.** It is $var + b^{2}$, always a sum — the cross term vanishes, it does not subtract.
 
 ## 11. Quick Revision Summary and Exam Recipe
 
 **Key formulas**
 
-- GMM: `p(x, k | θ) = α_k N(x | μ_k, σ²_k)`, `p(x | θ) = Σ_k α_k N(x | μ_k, σ²_k)`, `Σ_k α_k = 1`.
+- GMM: $p(x, k | \theta) = \alpha_k N(x | \mu_k, \sigma^{2}_k)$, $p(x | \theta) = \sum_k \alpha_k N(x | \mu_k, \sigma^{2}_k)$, $\sum_k \alpha_k = 1$.
 - ML has no closed form because of the **log of a sum**.
-- Jensen: `ln E[z] ≥ E[ln z]` → `ln p(S | θ) ≥ Q(θ, θ^(t))`, so maximizing Q never decreases the likelihood.
-- E-step: `γ_i(k) = p(k | x_i, θ^(t)) = α_k^(t) p(x_i | k, θ^(t)) / p(x_i | θ^(t))`.
-- M-step: `α_k = (1/m) Σ_i γ_i(k)` (via Lagrange, λ = m), `μ_k = Σ γ_i(k) x_i / Σ γ_i(k)`, `σ²_k = Σ γ_i(k)(x_i − μ_k)² / Σ γ_i(k)`; multivariate `C_k = Σ γ_i(k)(x_i − μ_k)(x_i − μ_k)ᵀ / Σ γ_i(k)`.
-- EM stops when `| ln p(S | θ^(t)) − ln p(S | θ^(t+1)) | < ε`; `ln p(S | θ) = Σ_i ln Σ_k p(x_i, k | θ)` is a by-product.
-- `MSE(θ̂) = var(θ̂) + b²(θ̂)`, `b(θ̂) = E[θ̂] − θ`; optimum = MVUE; variance floor = CRLB.
-- Non-parametric: `p(x) = k / (n h)`; Parzen fixes h, k_n-NN fixes k (with `h = 2 × distance to the kth nearest neighbor`).
+- Jensen: $\ln E[z] \ge E[\ln z]$ → $\ln p(S | \theta) \ge Q(\theta, \theta^{(t)})$, so maximizing Q never decreases the likelihood.
+- E-step: $\gamma_i(k) = p(k | x_{i}, \theta^{(t)}) = \alpha_k^{t} p(x_{i} | k, \theta^{(t)}) / p(x_{i} | \theta^{(t)})$.
+- M-step: $\alpha_k = (1/m) \sum_i \gamma_i(k)$ (via Lagrange, λ = m), $\mu_k = \sum \gamma_i(k) x_{i} / \sum \gamma_i(k)$, $\sigma^{2}_k = \sum \gamma_i(k)(x_{i} - \mu_k)^2 / \sum \gamma_i(k)$; multivariate $C_{k} = \sum \gamma_i(k)(x_{i} - \mu_k)(x_{i} - \mu_k)^{\top} / \sum \gamma_i(k)$.
+- EM stops when $| \ln p(S | \theta^{(t)}) - \ln p(S | \theta^{(t+1)}) | < \epsilon$; $\ln p(S | \theta) = \sum_i \ln \sum_k p(x_{i}, k | \theta)$ is a by-product.
+- $MSE(\hat{\theta}) = var(\hat{\theta}) + b^{2}(\hat{\theta})$, $b(\hat{\theta}) = E[\hat{\theta}] - \theta$; optimum = MVUE; variance floor = CRLB.
+- Non-parametric: $p(x) = k / (n h)$; Parzen fixes h, k_n-NN fixes k (with $h = 2 \times distance to the kth nearest neighbor$).
 
 **Recipe for a typical EM question** (Midterm Q3b, Sheet 2 Q6, Q7)
 
-1. Write the complete-data density `p(x, k | θ)` and its log, keeping only the θ-dependent terms.
-2. Compute the responsibilities by Bayes' rule at `θ^(t)`: `γ_i(k) = p(k | x_i, θ^(t))`.
-3. Write `Q(θ, θ^(t)) = Σ_i Σ_k γ_i(k) · ln p(x_i, k | θ)`.
-4. For the mixing weights: Lagrangian with `Σ α_k = 1`, conclude `α_k = (1/m) Σ_i γ_i(k)`.
-5. For each component parameter: set `∂Q/∂θ_k = 0` and solve; the answer is always "Σ γ × (something) / Σ γ".
-6. State the stopping rule `| ln p(S | θ^(t)) − ln p(S | θ^(t+1)) | < ε` and note that EM monotonically increases the likelihood.
+1. Write the complete-data density $p(x, k | \theta)$ and its log, keeping only the θ-dependent terms.
+2. Compute the responsibilities by Bayes' rule at $\theta^{(t)}$: $\gamma_i(k) = p(k | x_{i}, \theta^{(t)})$.
+3. Write $Q(\theta, \theta^{(t)}) = \sum_i \sum_k \gamma_i(k) \, \ln p(x_{i}, k | \theta)$.
+4. For the mixing weights: Lagrangian with $\sum \alpha_k = 1$, conclude $\alpha_k = (1/m) \sum_i \gamma_i(k)$.
+5. For each component parameter: set $∂Q/∂\theta_k = 0$ and solve; the answer is always "Σ γ × (something) / Σ γ".
+6. State the stopping rule $| \ln p(S | \theta^{(t)}) - \ln p(S | \theta^{(t+1)}) | < \epsilon$ and note that EM monotonically increases the likelihood.
 
 **Recipe for an ML/MAP question**
 
-1. Write `ln L(θ) = Σ_i ln p(x_i | θ)`.
-2. Differentiate, set to zero, solve for θ̂ (check the second derivative is negative).
-3. For MAP: add `ln p(θ)` to the log-likelihood before differentiating. The prior term usually shifts the answer by a constant (e.g. `m / Σ x_i²` becomes `m / (Σ x_i² + 3)`).
-4. Support matters: densities like `2θx e^(−θx²)` are only valid for `x ≥ 0`.
+1. Write $\ln L(\theta) = \sum_i \ln p(x_{i} | \theta)$.
+2. Differentiate, set to zero, solve for $\hat{\theta}$ (check the second derivative is negative).
+3. For MAP: add $\ln p(\theta)$ to the log-likelihood before differentiating. The prior term usually shifts the answer by a constant (e.g. $m / \sum x_i^2$ becomes $m / (\sum x_i^2 + 3)$).
+4. Support matters: densities like $2\theta x e^{-\theta x^{2}}$ are only valid for $x \ge 0$.
 
 **Recipe for a non-parametric question**
 
-1. Write `p(x) = k / (n h)` and identify n from the dataset.
-2. Parzen: window `[x − h/2, x + h/2]`, count k inside.
-3. k_n-NN: find the kth nearest sample, `h = 2 × d`, count is k by construction.
+1. Write $p(x) = k / (n h)$ and identify n from the dataset.
+2. Parzen: window $[x - h/2, x + h/2]$, count k inside.
+3. k_n-NN: find the kth nearest sample, $h = 2 \times d$, count is k by construction.
 4. Compare the two: h fixed vs k fixed is the question's punchline.

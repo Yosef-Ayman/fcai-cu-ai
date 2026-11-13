@@ -76,100 +76,100 @@ quiz:
     explain: "Any threshold between the two adjacent sorted scores gives the same classification. The lecture uses their midpoint: (1.204 + 1.333) / 2 ≈ 1.27."
 ---
 
-## Big Picture
+## 1. Big Picture
 
-Lecture 3 assumed that the prior `π0` and the densities `p(x|y)` are known. This lecture removes those assumptions one at a time and answers four questions:
+Lecture 3 assumed that the prior $\pi_{0}$ and the densities $p(x|y)$ are known. This lecture removes those assumptions one at a time and answers four questions:
 
-1. What happens to the risk of a classifier when the prior changes? We plot risk against `π0`. The Bayes classifier gives a dome, and every fixed-threshold LRT gives a straight line.
-2. Which classifier is the safest when the prior is unknown? The minmax classifier, which minimizes the worst-case risk. It does this by balancing the two error rates, `P_M = P_FA`.
+1. What happens to the risk of a classifier when the prior changes? We plot risk against $\pi_{0}$. The Bayes classifier gives a dome, and every fixed-threshold LRT gives a straight line.
+2. Which classifier is the safest when the prior is unknown? The minmax classifier, which minimizes the worst-case risk. It does this by balancing the two error rates, $P_{M} = P_{\mathrm{FA}}$.
 3. How do we measure a classifier when the densities are unknown? With the empirical risk on a test set, which is an unbiased estimate of the true risk.
-4. How do we get the ROC curve and the minmax threshold from data? By sorting the samples by `Λ(x)` and counting.
+4. How do we get the ROC curve and the minmax threshold from data? By sorting the samples by $\Lambda(x)$ and counting.
 
 In the exams, almost every question on this material is one of: find the minmax threshold and risk for given densities, compute an empirical risk from a table of predictions, or draw an empirical ROC from a table of likelihoods and read off the minmax point. The last section gives a step-by-step recipe for each.
 
-## Conventions Used in This Course
+## 2. Conventions Used in This Course
 
 The conventions are the same as in Lecture 3. Here is the short version, plus the new symbols of this lecture.
 
-- There are two classes: `y0` is the **null** and `y1` is the **alternative**. A **positive** decision means deciding `y1`, which is also called rejecting the null.
-- `π0 = P(y0)` is the prior of the null and `π1 = 1 − π0`.
-- The likelihood ratio is **`Λ(x) = p(x|y0) / p(x|y1)`**, with the y0 likelihood on top. We decide `y1` when `Λ(x) < τ`.
-- The **null rejection region (NRR)** is `{x : Λ(x) < τ}`. If x falls in it, we decide `ŷ = y1`.
-- `P_FA = P(ŷ = y1 given y = y0)` is the false alarm rate (type-I error).
-- `P_D = P(ŷ = y1 given y = y1)` is the detection probability.
-- `P_M = 1 − P_D = P(ŷ = y0 given y = y1)` is the miss probability (type-II error).
-- For the zero-one loss, the risk of a binary classifier is `R(h) = π0 · P_FA + (1 − π0) · (1 − P_D) = π0 · P_FA + π1 · P_M`. A mistake is either a false alarm (probability `π0 · P_FA`) or a miss (probability `π1 · P_M`).
-- The Bayes (MAP) threshold for the zero-one loss is `τ_B = (1 − π0) / π0 = π1 / π0`.
-- The **ROC** is the plot of `P_D` (vertical) against `P_FA` (horizontal) as τ goes from 0 to ∞. At `τ = 0` the NRR is empty and the point is (0, 0). As `τ → ∞` the NRR is everything and the point is (1, 1).
+- There are two classes: $y_{0}$ is the **null** and $y_{1}$ is the **alternative**. A **positive** decision means deciding $y_{1}$, which is also called rejecting the null.
+- $\pi_{0} = P(y_{0})$ is the prior of the null and $\pi_{1} = 1 - \pi_{0}$.
+- The likelihood ratio is **$\Lambda(x) = p(x|y_{0}) / p(x|y_{1})$**, with the y0 likelihood on top. We decide $y_{1}$ when $\Lambda(x) < \tau$.
+- The **null rejection region (NRR)** is ${x : \Lambda(x) < \tau}$. If x falls in it, we decide $\hat{y} = y_{1}$.
+- $P_{\mathrm{FA}} = P(\hat{y} = y_{1} given y = y_{0})$ is the false alarm rate (type-I error).
+- $P_{D} = P(\hat{y} = y_{1} given y = y_{1})$ is the detection probability.
+- $P_{M} = 1 - P_{D} = P(\hat{y} = y_{0} given y = y_{1})$ is the miss probability (type-II error).
+- For the zero-one loss, the risk of a binary classifier is $R(h) = \pi_{0} \, P_{\mathrm{FA}} + (1 - \pi_{0}) \, (1 - P_{D}) = \pi_{0} \, P_{\mathrm{FA}} + \pi_{1} \, P_{M}$. A mistake is either a false alarm (probability $\pi_{0} \, P_{\mathrm{FA}}$) or a miss (probability $\pi_{1} \, P_{M}$).
+- The Bayes (MAP) threshold for the zero-one loss is $\tau_B = (1 - \pi_{0}) / \pi_{0} = \pi_{1} / \pi_{0}$.
+- The **ROC** is the plot of $P_{D}$ (vertical) against $P_{\mathrm{FA}}$ (horizontal) as τ goes from 0 to ∞. At $\tau = 0$ the NRR is empty and the point is (0, 0). As $\tau \to \infty$ the NRR is everything and the point is (1, 1).
 
 New symbols in this lecture:
 
 | Symbol | Meaning |
 | --- | --- |
 | m | number of samples in a dataset (the sample complexity) |
-| Ŝ | the testing dataset, `{(x_i, y_i) : i = 1, …, m}` |
-| R̂_Ŝ(h) | the empirical risk of h on the dataset Ŝ |
-| n0, n1 | number of samples whose true label is y0, y1 (so `n0 + n1 = m`) |
-| n10 | number of samples with ŷ = y1 and true label y0 (false alarms) |
-| n11 | number of samples with ŷ = y1 and true label y1 (true detections) |
+| Ŝ | the testing dataset, ${(x_{i}, y_{i}) : i = 1, …, m}$ |
+| \widehat{R}_Ŝ(h) | the empirical risk of h on the dataset Ŝ |
+| n0, n1 | number of samples whose true label is y0, y1 (so $n_{0} + n_{1} = m$) |
+| n10 | number of samples with \hat{y} = y1 and true label y0 (false alarms) |
+| n11 | number of samples with \hat{y} = y1 and true label y1 (true detections) |
 
-The index order in `n10` and `n11` is predicted label first and true label second, the same order as `λ_ŷy` in Lecture 3.
+The index order in $n_{10}$ and $n_{11}$ is predicted label first and true label second, the same order as $\lambda_\hat{y}y$ in Lecture 3.
 
-## The Error-Prior Curve
+## 3. The Error-Prior Curve
 
-Up to now the prior was a known number. Here we ask what happens to the risk if the prior changes. We plot the risk `R` on the vertical axis against `π0 ∈ [0, 1]` on the horizontal axis.
+Up to now the prior was a known number. Here we ask what happens to the risk if the prior changes. We plot the risk $R$ on the vertical axis against $\pi_{0} \in [0, 1]$ on the horizontal axis.
 
-### The Bayes risk curve (the lower bound)
+### 3.1 The Bayes risk curve (the lower bound)
 
-For every value of `π0` the Bayes classifier uses its own threshold `τ_B(π0) = (1 − π0) / π0`, and therefore its own `P_FA(τ_B)` and `P_D(τ_B)`:
+For every value of $\pi_{0}$ the Bayes classifier uses its own threshold $\tau_B(\pi_{0}) = (1 - \pi_{0}) / \pi_{0}$, and therefore its own $P_{\mathrm{FA}}(\tau_B)$ and $P_{D}(\tau_B)$:
 
-`R_B(π0) = π0 · P_FA(τ_B) + (1 − π0) · (1 − P_D(τ_B))`
+$R_{B}(\pi_{0}) = \pi_{0} \, P_{\mathrm{FA}}(\tau_B) + (1 - \pi_{0}) \, (1 - P_{D}(\tau_B))$
 
 This gives a **dome-shaped (concave) curve** that starts at 0, rises, and returns to 0. It is called the **Bayes risk** and it is a **lower bound**: no classifier can have a lower risk at that prior.
 
 The two end points:
 
-- `π0 = 0`: `τ_B = (1 − 0) / 0 = ∞`, the NRR is everything, so `P_FA = 1` and `P_D = 1`. The risk is `0 · 1 + 1 · 0 = 0`. Intuition: the data is always y1 and we always answer y1.
-- `π0 = 1`: `τ_B = (1 − 1) / 1 = 0`, the NRR is empty, so `P_FA = 0` and `P_D = 0`. The risk is `1 · 0 + 0 · 1 = 0`. Intuition: the data is always y0 and we always answer y0.
+- $\pi_{0} = 0$: $\tau_B = (1 - 0) / 0 = \infty$, the NRR is everything, so $P_{\mathrm{FA}} = 1$ and $P_{D} = 1$. The risk is $0 \, 1 + 1 \, 0 = 0$. Intuition: the data is always y1 and we always answer y1.
+- $\pi_{0} = 1$: $\tau_B = (1 - 1) / 1 = 0$, the NRR is empty, so $P_{\mathrm{FA}} = 0$ and $P_{D} = 0$. The risk is $1 \, 0 + 0 \, 1 = 0$. Intuition: the data is always y0 and we always answer y0.
 
 In between the risk is positive, because when both classes occur the overlap of the likelihoods forces some errors.
 
-> **Why is the Bayes curve concave?** This is not stated in the notes, but it is a classic exam "why". For each fixed threshold τ the risk is a straight line in `π0` (next subsection). The Bayes risk at a given `π0` is the **minimum over all thresholds** of those lines, and a pointwise minimum of straight lines is a concave function.
+> **Why is the Bayes curve concave?** This is not stated in the notes, but it is a classic exam "why". For each fixed threshold τ the risk is a straight line in $\pi_{0}$ (next subsection). The Bayes risk at a given $\pi_{0}$ is the **minimum over all thresholds** of those lines, and a pointwise minimum of straight lines is a concave function.
 
-### The fixed-threshold LRT is a straight line
+### 3.2 The fixed-threshold LRT is a straight line
 
-Now freeze the threshold at some τ. Then `P_FA(τ)` and `P_D(τ)` are **constants**: they depend only on the likelihoods and on τ, not on `π0`. Therefore
+Now freeze the threshold at some τ. Then $P_{\mathrm{FA}}(\tau)$ and $P_{D}(\tau)$ are **constants**: they depend only on the likelihoods and on τ, not on $\pi_{0}$. Therefore
 
-`R(h_τ) = π0 · P_FA + (1 − π0) · (1 − P_D) = (1 − P_D) + π0 · [P_FA − (1 − P_D)]`
+$R(h_\tau) = \pi_{0} \, P_{\mathrm{FA}} + (1 - \pi_{0}) \, (1 - P_{D}) = (1 - P_{D}) + \pi_{0} \, [P_{\mathrm{FA}} - (1 - P_{D})]$
 
-which is a **linear** function of `π0`:
+which is a **linear** function of $\pi_{0}$:
 
-- At `π0 = 0` the risk is `1 − P_D = P_M`. This is the intercept.
-- At `π0 = 1` the risk is `P_FA`.
-- The slope is `P_FA − P_M`. The line increases when `P_FA > P_M` and decreases otherwise.
+- At $\pi_{0} = 0$ the risk is $1 - P_{D} = P_{M}$. This is the intercept.
+- At $\pi_{0} = 1$ the risk is $P_{\mathrm{FA}}$.
+- The slope is $P_{\mathrm{FA}} - P_{M}$. The line increases when $P_{\mathrm{FA}} > P_{M}$ and decreases otherwise.
 
-### Where the line touches the Bayes curve
+### 3.3 Where the line touches the Bayes curve
 
-A fixed-threshold LRT is the **Bayes classifier** for exactly one prior, the one that makes `τ = τ_B`. Solve for it:
+A fixed-threshold LRT is the **Bayes classifier** for exactly one prior, the one that makes $\tau = \tau_B$. Solve for it:
 
-`τ = (1 − π0) / π0`, so `π0 · τ = 1 − π0`, so `(1 + τ) · π0 = 1`, so **`π0 = 1 / (1 + τ)`**
+$\tau = (1 - \pi_{0}) / \pi_{0}$, so $\pi_{0} \, \tau = 1 - \pi_{0}$, so $(1 + \tau) \, \pi_{0} = 1$, so **$\pi_{0} = 1 / (1 + \tau)$**
 
 At this prior the line **touches** the Bayes curve (it is tangent to it). Everywhere else the line lies **above** the curve: the classifier is suboptimal whenever the real prior differs from the one it was designed for.
 
-## The Minmax Classifier
+## 4. The Minmax Classifier
 
-### The idea
+### 4.1 The idea
 
 Suppose we do not know the prior, or it can change after deployment. A Bayes classifier designed for the wrong prior can perform badly, because the tilted line above is high at the other end. A cautious engineer asks which classifier has the best worst-case risk:
 
-`h_minmax = argmin over h of ( max over π0 in [0, 1] of R(h; π0) )`
+$h_{minmax} = \operatorname*{arg\,\min}_h ( \max over \pi_{0} in [0, 1] of R(h; \pi_{0}) )$
 
 - The **max** over the prior means an adversary picks the worst prior for us.
 - The **min** over the classifier means we pick the best classifier against that adversary.
 
-### How it looks on the graph
+### 4.2 How it looks on the graph
 
-The maximum of a straight line on `[0, 1]` is at one of its two ends. So the worst-case risk of a fixed-τ LRT is `max(P_FA, 1 − P_D)`. To make this as small as possible we want a line that is **perfectly horizontal**, because then the adversary's choice of prior does not matter. Among horizontal lines, the lowest one that still touches the Bayes dome is the one **tangent at the peak of the dome**. That is the minmax classifier.
+The maximum of a straight line on $[0, 1]$ is at one of its two ends. So the worst-case risk of a fixed-τ LRT is $\max(P_{\mathrm{FA}}, 1 - P_{D})$. To make this as small as possible we want a line that is **perfectly horizontal**, because then the adversary's choice of prior does not matter. Among horizontal lines, the lowest one that still touches the Bayes dome is the one **tangent at the peak of the dome**. That is the minmax classifier.
 
 The figure uses the densities of Worked Example 1 below.
 
@@ -194,161 +194,161 @@ The figure uses the densities of Worked Example 1 below.
   <text x="172.7" y="194" textAnchor="middle" fontSize="10" fill="currentColor">π0*</text>
 </svg>
 
-### The balance condition
+### 4.3 The balance condition
 
 A horizontal line means slope 0:
 
-`P_FA − (1 − P_D) = 0`, which is **`P_M = P_FA`**, or `1 − P_D(τ) = P_FA(τ)`
+$P_{\mathrm{FA}} - (1 - P_{D}) = 0$, which is **$P_{M} = P_{\mathrm{FA}}$**, or $1 - P_{D}(\tau) = P_{\mathrm{FA}}(\tau)$
 
 In words: the minmax classifier **balances the two types of errors**.
 
-### Properties worth knowing
+### 4.4 Properties worth knowing
 
 Some of these were not written in the notes, but you should know them.
 
-- **Equalizer rule.** Its risk is the same for every prior: `R(h_minmax) = π0 · P_FA + (1 − π0) · P_FA = P_FA(τ_minmax)`.
-- **Its risk is the highest point of the Bayes dome:** `R(h_minmax) = max over π0 of R_B(π0)`. The prior where the dome peaks is called the **least favorable prior**, `π0* = 1 / (1 + τ_minmax)`.
-- The minmax classifier is **not** the best classifier for any particular prior except `π0*`. It gives up some average performance in exchange for a guaranteed worst case.
-- On the **ROC plot**, the minmax point is where the ROC crosses the line `P_D = 1 − P_FA`, the anti-diagonal from (0, 1) to (1, 0). This is how we find it from data in the empirical ROC section.
+- **Equalizer rule.** Its risk is the same for every prior: $R(h_{minmax}) = \pi_{0} \, P_{\mathrm{FA}} + (1 - \pi_{0}) \, P_{\mathrm{FA}} = P_{\mathrm{FA}}(\tau_minmax)$.
+- **Its risk is the highest point of the Bayes dome:** $R(h_{minmax}) = \max over \pi_{0} of R_{B}(\pi_{0})$. The prior where the dome peaks is called the **least favorable prior**, $\pi_{0}* = 1 / (1 + \tau_minmax)$.
+- The minmax classifier is **not** the best classifier for any particular prior except $\pi_{0}*$. It gives up some average performance in exchange for a guaranteed worst case.
+- On the **ROC plot**, the minmax point is where the ROC crosses the line $P_{D} = 1 - P_{\mathrm{FA}}$, the anti-diagonal from (0, 1) to (1, 0). This is how we find it from data in the empirical ROC section.
 
-### Recipe
+### 4.5 Recipe
 
-1. Compute `Λ(x)` and write the NRR `{Λ < τ}` in terms of τ.
-2. Compute `P_FA(τ)` and `P_D(τ)` by integrating `p(x|y0)` and `p(x|y1)` over the NRR.
-3. Solve `1 − P_D(τ) = P_FA(τ)` for τ, and check that the root is in the valid range of τ.
-4. The minmax risk is `P_FA(τ_minmax)`.
+1. Compute $\Lambda(x)$ and write the NRR ${\Lambda < \tau}$ in terms of τ.
+2. Compute $P_{\mathrm{FA}}(\tau)$ and $P_{D}(\tau)$ by integrating $p(x|y_{0})$ and $p(x|y_{1})$ over the NRR.
+3. Solve $1 - P_{D}(\tau) = P_{\mathrm{FA}}(\tau)$ for τ, and check that the root is in the valid range of τ.
+4. The minmax risk is $P_{\mathrm{FA}}(\tau_minmax)$.
 
-## Worked Example 1: Minmax for Uniform Against Linear Density
+## 5. Worked Example 1: Minmax for Uniform Against Linear Density
 
-Given `p(x|y0) = 1` and `p(x|y1) = 2x` for `0 ≤ x ≤ 1` (zero outside). These are the densities of Lecture 3, Worked Example 3. Find the minmax threshold and the minmax risk.
+Given $p(x|y_{0}) = 1$ and $p(x|y_{1}) = 2x$ for $0 \le x \le 1$ (zero outside). These are the densities of Lecture 3, Worked Example 3. Find the minmax threshold and the minmax risk.
 
-**1. The likelihood ratio.** `Λ(x) = 1 / (2x)` for `0 < x ≤ 1`. It is undefined outside the support, but such x never occur.
+**1. The likelihood ratio.** $\Lambda(x) = 1 / (2x)$ for $0 < x \le 1$. It is undefined outside the support, but such x never occur.
 
-**2. The null rejection region.** `Λ(x) < τ` means `1 / (2x) < τ`, so `2x > 1/τ`, so `x > 1 / (2τ)`, with `0 < x ≤ 1`. We multiplied by `2x · τ > 0`, so the inequality keeps its direction.
+**2. The null rejection region.** $\Lambda(x) < \tau$ means $1 / (2x) < \tau$, so $2x > 1/\tau$, so $x > 1 / (2\tau)$, with $0 < x \le 1$. We multiplied by $2x \, \tau > 0$, so the inequality keeps its direction.
 
-**3. The rates, in two cases.** The NRR must lie inside `[0, 1]`.
+**3. The rates, in two cases.** The NRR must lie inside $[0, 1]$.
 
-- Case 1, `τ ≥ 1/2`: then `1/(2τ) ≤ 1` and the NRR is `(1/(2τ), 1]`.
-  - `P_FA(τ) = ∫ from 1/(2τ) to 1 of 1 dx = 1 − 1/(2τ)`
-  - `P_D(τ) = ∫ from 1/(2τ) to 1 of 2x dx = 1 − 1/(4τ²)`
-- Case 2, `τ < 1/2`: then `1/(2τ) > 1`, the NRR is empty, and `P_FA = P_D = 0`. We never decide y1.
+- Case 1, $\tau \ge 1/2$: then $1/(2\tau) \le 1$ and the NRR is $(1/(2\tau), 1]$.
+  - $P_{\mathrm{FA}}(\tau) = \int_{1/(2\tau)}^{1} 1 dx = 1 - 1/(2\tau)$
+  - $P_{D}(\tau) = \int_{1/(2\tau)}^{1} 2x dx = 1 - 1/(4\tau^{2})$
+- Case 2, $\tau < 1/2$: then $1/(2\tau) > 1$, the NRR is empty, and $P_{\mathrm{FA}} = P_{D} = 0$. We never decide y1.
 
-**4. The minmax condition.** Case 2 can never be balanced, because it gives `P_M = 1` and `P_FA = 0`. In Case 1:
+**4. The minmax condition.** Case 2 can never be balanced, because it gives $P_{M} = 1$ and $P_{\mathrm{FA}} = 0$. In Case 1:
 
-`1 − P_D = P_FA`, so `1/(4τ²) = 1 − 1/(2τ)`
+$1 - P_{D} = P_{\mathrm{FA}}$, so $1/(4\tau^{2}) = 1 - 1/(2\tau)$
 
-Multiply both sides by `4τ²` to get `1 = 4τ² − 2τ`, that is `4τ² − 2τ − 1 = 0`. The quadratic formula gives
+Multiply both sides by $4\tau^{2}$ to get $1 = 4\tau^{2} - 2\tau$, that is $4\tau^{2} - 2\tau - 1 = 0$. The quadratic formula gives
 
-`τ = (2 ± √(4 + 16)) / 8 = (1 ± √5) / 4`
+$\tau = (2 ± \sqrt(4 + 16)) / 8 = (1 ± \sqrt5) / 4$
 
 The minus root is negative, and a threshold on a ratio of densities must be positive. So
 
-**`τ_minmax = (1 + √5) / 4 ≈ 0.81`**
+**$\tau_minmax = (1 + \sqrt5) / 4 \approx 0.81$**
 
-It satisfies `τ ≥ 1/2`, so Case 1 applies.
+It satisfies $\tau \ge 1/2$, so Case 1 applies.
 
-**5. The minmax risk.** `R(h_minmax) = P_FA = 1 − 1 / (2 · 0.809) = 1 − 0.618 ≈ 0.38`.
+**5. The minmax risk.** $R(h_{minmax}) = P_{\mathrm{FA}} = 1 - 1 / (2 \, 0.809) = 1 - 0.618 \approx 0.38$.
 
 Extra checks:
 
-- `P_D = 1 − 1 / (4 · 0.809²) = 0.618`, so `1 − P_D = 0.382 = P_FA`. The errors are balanced.
-- The least favorable prior is `π0* = 1 / (1 + 0.809) ≈ 0.553`. The Bayes risk at this prior is `0.553 · 0.382 + 0.447 · 0.382 = 0.382`, the peak of the dome.
-- The ROC of this example is `P_D = 2·P_FA − P_FA²`. Its crossing with `P_D = 1 − P_FA` solves `(1 − P_FA)² = P_FA`, so `P_FA = (3 − √5) / 2 ≈ 0.382`, a golden-ratio number.
+- $P_{D} = 1 - 1 / (4 \, 0.809^2) = 0.618$, so $1 - P_{D} = 0.382 = P_{\mathrm{FA}}$. The errors are balanced.
+- The least favorable prior is $\pi_{0}* = 1 / (1 + 0.809) \approx 0.553$. The Bayes risk at this prior is $0.553 \, 0.382 + 0.447 \, 0.382 = 0.382$, the peak of the dome.
+- The ROC of this example is $P_{D} = 2\,P_{\mathrm{FA}} - P_{\mathrm{FA}}^2$. Its crossing with $P_{D} = 1 - P_{\mathrm{FA}}$ solves $(1 - P_{\mathrm{FA}})^2 = P_{\mathrm{FA}}$, so $P_{\mathrm{FA}} = (3 - \sqrt5) / 2 \approx 0.382$, a golden-ratio number.
 
-## Empirical Risk
+## 6. Empirical Risk
 
-### Why we need it
+### 6.1 Why we need it
 
-In practice there is no way to know the exact likelihoods `p(x|y0)` and `p(x|y1)`. Everything above needs integrals of those densities. In real problems we only have data, so we estimate the risk from data.
+In practice there is no way to know the exact likelihoods $p(x|y_{0})$ and $p(x|y_{1})$. Everything above needs integrals of those densities. In real problems we only have data, so we estimate the risk from data.
 
-### Definition
+### 6.2 Definition
 
-Take a model that produces a hypothesis `h(x)` and a **testing dataset**
+Take a model that produces a hypothesis $h(x)$ and a **testing dataset**
 
-`Ŝ = {(x_i, c(x_i)) : i = 1, …, m}`
+$\widehat{S} = {(x_{i}, c(x_{i})) : i = 1, …, m}$
 
-where `c(x_i) = y_i` is the true label and `m` is the **sample complexity** (the number of samples). The **empirical risk** is the average loss over the dataset:
+where $c(x_{i}) = y_{i}$ is the true label and $m$ is the **sample complexity** (the number of samples). The **empirical risk** is the average loss over the dataset:
 
-`R̂_Ŝ(h) = (1/m) · Σ over i = 1…m of C(h(x_i), y_i)`
+$\widehat{R}_{S}(h) = (1/m) \, \sum over i = 1…m of C(h(x_{i}), y_{i})$
 
-For the zero-one loss, `C(ŷ, y) = 1` if `ŷ ≠ y` and 0 otherwise. So the **empirical risk is the number of misclassified samples divided by m**, which is the error rate.
+For the zero-one loss, $C(\hat{y}, y) = 1$ if $\hat{y} \ne y$ and 0 otherwise. So the **empirical risk is the number of misclassified samples divided by m**, which is the error rate.
 
-In general `R̂_Ŝ(h) ≠ R(h)`. One finite dataset gives a noisy estimate, while the true risk is an expectation over the whole distribution.
+In general $\widehat{R}_{S}(h) \ne R(h)$. One finite dataset gives a noisy estimate, while the true risk is an expectation over the whole distribution.
 
-### The key theorem: unbiasedness
+### 6.3 The key theorem: unbiasedness
 
-**If the dataset is i.i.d., then `E[R̂_Ŝ(h)] = R(h)`.**
+**If the dataset is i.i.d., then $E[\widehat{R}_{S}(h)] = R(h)$.**
 
 The proof, with the reason for each step:
 
-1. Start from the definition: `E[R̂_Ŝ(h)] = E[ (1/m) · Σ C(h(x_i), y_i) ]`.
-2. By linearity of expectation: `= (1/m) · Σ E[C(h(x_i), y_i)]`.
-3. The samples are identically distributed, so every `(x_i, y_i)` is drawn from `p(x, y)`. Each term equals `E[C(h(x), y)]`, which is `R(h)` by definition: `= (1/m) · Σ R(h)`.
-4. There are m equal terms: `= (1/m) · m · R(h) = R(h)`.
+1. Start from the definition: $E[\widehat{R}_{S}(h)] = E[ (1/m) \, \sum C(h(x_{i}), y_{i}) ]$.
+2. By linearity of expectation: $= (1/m) \, \sum E[C(h(x_{i}), y_{i})]$.
+3. The samples are identically distributed, so every $(x_i, y_i)$ is drawn from $p(x, y)$. Each term equals $E[C(h(x), y)]$, which is $R(h)$ by definition: $= (1/m) \, \sum R(h)$.
+4. There are m equal terms: $= (1/m) \, m \, R(h) = R(h)$.
 
-### Details the lecture does not stress
+### 6.4 Details the lecture does not stress
 
-- Linearity of expectation does not need independence. "Identically distributed" is what lets us replace every term by the same `R(h)`. **Independence** is what makes the estimate concentrate (its variance shrinks) as m grows.
-- The proof silently assumes that **h is fixed before looking at the test set**, so the test set must be independent of the training process. If you evaluate on the training data, `R̂` is **optimistically biased** (too low), because h was tuned to those exact points.
-- For the zero-one loss each loss is Bernoulli with mean `R`, so `Var(R̂) = R · (1 − R) / m`. This goes to 0 as m grows. A larger m does not remove bias (there is none), it reduces variance.
-- **Hoeffding bound.** For a fixed h and the zero-one loss, `P(|R̂ − R| ≥ ε) ≤ 2 · e^(−2mε²)`. This is why the sample complexity m matters: you need enough test samples for the estimate to be trustworthy.
+- Linearity of expectation does not need independence. "Identically distributed" is what lets us replace every term by the same $R(h)$. **Independence** is what makes the estimate concentrate (its variance shrinks) as m grows.
+- The proof silently assumes that **h is fixed before looking at the test set**, so the test set must be independent of the training process. If you evaluate on the training data, $\widehat{R}$ is **optimistically biased** (too low), because h was tuned to those exact points.
+- For the zero-one loss each loss is Bernoulli with mean $R$, so $Var(\widehat{R}) = R \, (1 - R) / m$. This goes to 0 as m grows. A larger m does not remove bias (there is none), it reduces variance.
+- **Hoeffding bound.** For a fixed h and the zero-one loss, $P(|\widehat{R} - R| \ge \epsilon) \le 2 \, e^{-2m\epsilon^2}$. This is why the sample complexity m matters: you need enough test samples for the estimate to be trustworthy.
 
-## The Empirical ROC Curve
+## 7. The Empirical ROC Curve
 
-### Estimating the rates from counts
+### 7.1 Estimating the rates from counts
 
-Let `n1` be the number of samples with true label y1 and `n0` the number with true label y0, so `n0 + n1 = m`. Let `n11` count the samples with `ŷ = y1` and `y = y1` (true detections), and `n10` count those with `ŷ = y1` and `y = y0` (false alarms).
+Let $n_{1}$ be the number of samples with true label y1 and $n_{0}$ the number with true label y0, so $n_{0} + n_{1} = m$. Let $n_{11}$ count the samples with $\hat{y} = y_{1}$ and $y = y_{1}$ (true detections), and $n_{10}$ count those with $\hat{y} = y_{1}$ and $y = y_{0}$ (false alarms).
 
-By the definition of conditional probability, `P(ŷ = y1 given y = y1) = P(ŷ = y1, y = y1) / P(y = y1)`. Replace probabilities by relative frequencies, and the `1/m` factors cancel:
+By the definition of conditional probability, $P(\hat{y} = y_{1} given y = y_{1}) = P(\hat{y} = y_{1}, y = y_{1}) / P(y = y_{1})$. Replace probabilities by relative frequencies, and the $1/m$ factors cancel:
 
-- **`P̂_D = n11 / n1`**
-- **`P̂_FA = n10 / n0`**
+- **$P̂_D = n_{11} / n_{1}$**
+- **$P̂_FA = n_{10} / n_{0}$**
 
 The denominators are the **class counts**, not m.
 
-### Algorithm to draw the empirical ROC
+### 7.2 Algorithm to draw the empirical ROC
 
-1. For every sample compute the score `Λ(x_i) = p̂(x_i|y0) / p̂(x_i|y1)`.
+1. For every sample compute the score $\Lambda(x_{i}) = p̂(x_{i}|y_{0}) / p̂(x_{i}|y_{1})$.
 2. **Sort the samples by Λ in ascending order.** A small Λ enters the NRR first as τ grows.
 3. Start at (0, 0). The threshold is below every Λ, so nothing is classified as y1.
-4. Move through the sorted list. Each time the threshold passes one more sample, that sample becomes `ŷ = y1`:
-   - If its true label is y1, then `n11` goes up by 1 and the curve moves **up** by `1/n1`.
-   - If its true label is y0, then `n10` goes up by 1 and the curve moves **right** by `1/n0`.
+4. Move through the sorted list. Each time the threshold passes one more sample, that sample becomes $\hat{y} = y_{1}$:
+   - If its true label is y1, then $n_{11}$ goes up by 1 and the curve moves **up** by $1/n_{1}$.
+   - If its true label is y0, then $n_{10}$ goes up by 1 and the curve moves **right** by $1/n_{0}$.
 5. End at (1, 1). The result is a **staircase**. Diagonal pieces appear only if several samples tie in Λ, or if you join the vertices linearly.
 
-### Approximating the minmax threshold from the empirical ROC
+### 7.3 Approximating the minmax threshold from the empirical ROC
 
-The minmax condition is `P_M = P_FA`, which is `P_D + P_FA = 1`.
+The minmax condition is $P_{M} = P_{\mathrm{FA}}$, which is $P_{D} + P_{\mathrm{FA}} = 1$.
 
 1. Draw the line from (0, 1) to (1, 0).
 2. Find where the staircase meets it (at a vertex, or on a vertical or horizontal segment).
 3. That vertex corresponds to the first k samples of the sorted list being classified as y1. The threshold can be **any value between the k-th and the (k+1)-th sorted Λ**. Take the midpoint as the approximation. It is only an approximation because with finite data the staircase rarely hits the line exactly.
-4. The empirical minmax risk is approximately `P̂_FA` at that point.
+4. The empirical minmax risk is approximately $P̂_FA$ at that point.
 
-## Related Exam Questions
+## 8. Related Exam Questions
 
 These come from Sheet 1 and the 2025 midterm. Try each one yourself before reading the solution. Midterm Question 2 part b and the Bayes parts of Sheet 1 Questions 1 to 4 only need Lecture 3 and are solved there. Here we solve the parts that use this lecture.
 
-### Sheet 1 Questions 1 to 4 (the minmax angle)
+### 8.1 Sheet 1 Questions 1 to 4 (the minmax angle)
 
 All four questions share the same ROC as Worked Example 1:
 
-- **Q3** has `p(x|y0) = 1` and `p(x|y1) = 2x` on `(0, 1]`. This is Worked Example 1 itself, with `P_FA(τ) = 1 − 1/(2τ)` and `P_D(τ) = 1 − 1/(4τ²)`.
-- **Q4** has `p(x|y0) = e^(−x)` and `p(x|y1) = 2e^(−2x)` for `x ≥ 0`. Here `Λ(x) = e^x / 2` is increasing, the NRR is `[0, ln(2τ))`, and again `P_FA(τ) = 1 − 1/(2τ)` and `P_D(τ) = 1 − 1/(4τ²)`.
-- **Q2** has `p(x|y0) = 0.5` and `p(x|y1) = 0.5x` on `[0, 2]`. Here `Λ(x) = 1/x`, the NRR is `x > 1/τ` (non-empty for `τ > 1/2`), and `P_FA = 0.5 · (2 − 1/τ) = 1 − 1/(2τ)` and `P_D = 0.25 · (4 − 1/τ²) = 1 − 1/(4τ²)`. The same expressions again.
-- **Q1** has the same likelihoods as Q4, with `π0 = 0.3`.
+- **Q3** has $p(x|y_{0}) = 1$ and $p(x|y_{1}) = 2x$ on $(0, 1]$. This is Worked Example 1 itself, with $P_{\mathrm{FA}}(\tau) = 1 - 1/(2\tau)$ and $P_{D}(\tau) = 1 - 1/(4\tau^{2})$.
+- **Q4** has $p(x|y_{0}) = e^{-x}$ and $p(x|y_{1}) = 2e^{-2x}$ for $x \ge 0$. Here $\Lambda(x) = e^x / 2$ is increasing, the NRR is $[0, \ln(2\tau))$, and again $P_{\mathrm{FA}}(\tau) = 1 - 1/(2\tau)$ and $P_{D}(\tau) = 1 - 1/(4\tau^{2})$.
+- **Q2** has $p(x|y_{0}) = 0.5$ and $p(x|y_{1}) = 0.5x$ on $[0, 2]$. Here $\Lambda(x) = 1/x$, the NRR is $x > 1/\tau$ (non-empty for $\tau > 1/2$), and $P_{\mathrm{FA}} = 0.5 \, (2 - 1/\tau) = 1 - 1/(2\tau)$ and $P_{D} = 0.25 \, (4 - 1/\tau^{2}) = 1 - 1/(4\tau^{2})$. The same expressions again.
+- **Q1** has the same likelihoods as Q4, with $\pi_{0} = 0.3$.
 
-So all four have `P_D = 2·P_FA − P_FA²` and the same minmax point:
+So all four have $P_{D} = 2\,P_{\mathrm{FA}} - P_{\mathrm{FA}}^2$ and the same minmax point:
 
-`(1 − P_FA)² = P_FA`, so `P_FA = (3 − √5) / 2 ≈ 0.382` and `τ_minmax = (1 + √5) / 4 ≈ 0.81`
+$(1 - P_{\mathrm{FA}})^2 = P_{\mathrm{FA}}$, so $P_{\mathrm{FA}} = (3 - \sqrt5) / 2 \approx 0.382$ and $\tau_minmax = (1 + \sqrt5) / 4 \approx 0.81$
 
 The minmax risk is about 0.38.
 
-Sanity check against the dome: the Bayes risks from Lecture 3 are `0.268` for Q1 (`π0 = 0.3`) and `1/3` for Q2 (`π0 = 0.4`). Both are **below** 0.382, as they must be, because the minmax risk is the top of the dome.
+Sanity check against the dome: the Bayes risks from Lecture 3 are $0.268$ for Q1 ($\pi_{0} = 0.3$) and $1/3$ for Q2 ($\pi_{0} = 0.4$). Both are **below** 0.382, as they must be, because the minmax risk is the top of the dome.
 
-### Sheet 1 Question 5
+### 8.2 Sheet 1 Question 5
 
-This is the empirical ROC and minmax procedure. The labels are `y = (1, 1, 0, 1, 0, 1, 1, 0, 1, 0)`, so `n1 = 6` and `n0 = 4`. The likelihood ratios for `x1, …, x10` are `6.67, 3.33, 2.22, 1.667, 1.333, 1.111, 0.952, 0.833, 0.741, 0.667`.
+This is the empirical ROC and minmax procedure. The labels are $y = (1, 1, 0, 1, 0, 1, 1, 0, 1, 0)$, so $n_{1} = 6$ and $n_{0} = 4$. The likelihood ratios for $x_{1}, …, x_{10}$ are $6.67, 3.33, 2.22, 1.667, 1.333, 1.111, 0.952, 0.833, 0.741, 0.667$.
 
 Sort ascending and sweep:
 
@@ -365,13 +365,13 @@ Sort ascending and sweep:
 | 9 | x2 | 3.333 | 1 | 1 | 5/6 |
 | 10 | x1 | 6.667 | 1 | 1 | 1 |
 
-The ROC meets `P_D = 1 − P_FA` at (1/2, 1/2). Samples x10, x9, x8, x7, x6 are classified as y1 and x5 is not, so `1.111 < τ_minmax ≤ 1.333`. The midpoint gives `τ_minmax ≈ 1.22`, and the empirical minmax risk is about 0.5.
+The ROC meets $P_{D} = 1 - P_{\mathrm{FA}}$ at (1/2, 1/2). Samples x10, x9, x8, x7, x6 are classified as y1 and x5 is not, so $1.111 < \tau_minmax \le 1.333$. The midpoint gives $\tau_minmax \approx 1.22$, and the empirical minmax risk is about 0.5.
 
-### Midterm 2025 Question 2 Part a
+### 8.3 Midterm 2025 Question 2 Part a
 
-Ten samples with labels `y = (1, 1, 0, 1, 0, 1, 1, 0, 1, 0)` and estimated likelihoods. So `n1 = 6` and `n0 = 4`. Draw the empirical ROC and approximate the minmax threshold.
+Ten samples with labels $y = (1, 1, 0, 1, 0, 1, 1, 0, 1, 0)$ and estimated likelihoods. So $n_{1} = 6$ and $n_{0} = 4$. Draw the empirical ROC and approximate the minmax threshold.
 
-**Step 1. Compute `Λ(x_i) = p̂(x_i|y0) / p̂(x_i|y1)`.**
+**Step 1. Compute $\Lambda(x_{i}) = p̂(x_{i}|y_{0}) / p̂(x_{i}|y_{1})$.**
 
 | x | y | p̂ given y0 | p̂ given y1 | Λ |
 | --- | --- | --- | --- | --- |
@@ -386,7 +386,7 @@ Ten samples with labels `y = (1, 1, 0, 1, 0, 1, 1, 0, 1, 0)` and estimated likel
 | x9 | 1 | 1.8 | 2.43 | 0.741 |
 | x10 | 0 | 2.0 | 3.0 | 0.667 |
 
-> **Warning about the posted solution.** In the solution PDF the table lists `Λ(x2) = 50` and `Λ(x3) = 1.73`. From the numbers printed in the exam, `0.5 / 0.1 = 5` and `0.6 / 0.37 = 1.62`. Also the `P_FA` column in that solution looks shifted by one row. The final minmax answer is not affected, but if you copy the key's table in an exam, recompute the ratios yourself.
+> **Warning about the posted solution.** In the solution PDF the table lists $\Lambda(x_{2}) = 50$ and $\Lambda(x_{3}) = 1.73$. From the numbers printed in the exam, $0.5 / 0.1 = 5$ and $0.6 / 0.37 = 1.62$. Also the $P_{\mathrm{FA}}$ column in that solution looks shifted by one row. The final minmax answer is not affected, but if you copy the key's table in an exam, recompute the ratios yourself.
 
 **Step 2. Sort ascending by Λ and sweep.** Each row means "the threshold is just above this sample's Λ".
 
@@ -404,7 +404,7 @@ Ten samples with labels `y = (1, 1, 0, 1, 0, 1, 1, 0, 1, 0)` and estimated likel
 | 9 | x2 | 5 | 1 | 5 | 4 | 5/6 | 1 |
 | 10 | x1 | 30 | 1 | 6 | 4 | 1 | 1 |
 
-**Step 3. Plot the staircase.** The points `(P_FA, P_D)` in order are (0, 0), (1/4, 0), (1/4, 1/6), (1/2, 1/6), (1/2, 1/3), (1/2, 1/2), (3/4, 1/2), (1, 1/2), (1, 2/3), (1, 5/6), (1, 1).
+**Step 3. Plot the staircase.** The points $(P_{\mathrm{FA}}, P_{D})$ in order are (0, 0), (1/4, 0), (1/4, 1/6), (1/2, 1/6), (1/2, 1/3), (1/2, 1/2), (3/4, 1/2), (1, 1/2), (1, 2/3), (1, 5/6), (1, 1).
 
 <svg viewBox="0 0 300 210" role="img" aria-label="Empirical ROC staircase for the 2025 midterm crossing the line P_D = 1 minus P_FA at the point (0.5, 0.5)" className="mx-auto my-6 w-full max-w-md">
   <line x1="40" y1="170" x2="270" y2="170" stroke="currentColor" strokeWidth="1.5" />
@@ -422,19 +422,19 @@ Ten samples with labels `y = (1, 1, 0, 1, 0, 1, 1, 0, 1, 0)` and estimated likel
   <text x="30" y="24" textAnchor="middle" fontSize="10" fill="currentColor">1</text>
 </svg>
 
-**Step 4. The minmax point.** The vertex (1/2, 1/2) from row 5 satisfies `P_M = 1 − 1/2 = 1/2 = P_FA` exactly. Samples x10, x9, x8, x7, x6 are classified as y1 and x5 is not, so
+**Step 4. The minmax point.** The vertex (1/2, 1/2) from row 5 satisfies $P_{M} = 1 - 1/2 = 1/2 = P_{\mathrm{FA}}$ exactly. Samples x10, x9, x8, x7, x6 are classified as y1 and x5 is not, so
 
-`1.204 < τ_minmax ≤ 1.333`, and the midpoint gives **`τ_minmax ≈ 1.27`**, with an empirical minmax risk of about **0.5**.
+$1.204 < \tau_minmax \le 1.333$, and the midpoint gives **$\tau_minmax \approx 1.27$**, with an empirical minmax risk of about **0.5**.
 
 The ROC of this toy data lies mostly below the diagonal, so the classifier is poor. That comes from the made-up numbers, and the question only tests the procedure.
 
-### Midterm 2025 Question 4 Part a (the empirical risk part)
+### 8.4 Midterm 2025 Question 4 Part a (the empirical risk part)
 
 The least-squares fit in this question belongs to the next lecture. Here we only need the empirical risk on the test set.
 
-The classifier is `ŷ = sign(16x + 7)` and the test set is `{(−3, +1), (−5, −1), (0.5, +1), (−6, −1), (5, +1)}`.
+The classifier is $\hat{y} = sign(16x + 7)$ and the test set is ${(-3, +1), (-5, -1), (0.5, +1), (-6, -1), (5, +1)}$.
 
-| x | 16x + 7 | ŷ | y | loss |
+| x | 16x + 7 | \hat{y} | y | loss |
 | --- | --- | --- | --- | --- |
 | −3 | −41 | −1 | +1 | **1** |
 | −5 | −73 | −1 | −1 | 0 |
@@ -442,53 +442,53 @@ The classifier is `ŷ = sign(16x + 7)` and the test set is `{(−3, +1), (−5, 
 | −6 | −89 | −1 | −1 | 0 |
 | 5 | 87 | +1 | +1 | 0 |
 
-`R̂_Ŝ(h) = (1/m) · Σ of 1[ŷ_i ≠ y_i] = 1/5 = 0.2`
+$\widehat{R}_{S}(h) = (1/m) \, \sum of 1[\hat{y}_i \ne y_{i}] = 1/5 = 0.2$
 
 Say in words that this is an unbiased estimate of the true risk, because the test set is independent of the training set.
 
-## Common Mistakes
+## 9. Common Mistakes
 
-- **Sorting in the wrong direction.** With `Λ = p(x|y0) / p(x|y1)` and NRR `Λ < τ`, sort ascending.
-- **Dividing by m.** `P_D` is divided by `n1` and `P_FA` by `n0`, not by the total m.
+- **Sorting in the wrong direction.** With $\Lambda = p(x|y_{0}) / p(x|y_{1})$ and NRR $\Lambda < \tau$, sort ascending.
+- **Dividing by m.** $P_{D}$ is divided by $n_{1}$ and $P_{\mathrm{FA}}$ by $n_{0}$, not by the total m.
 - **Forgetting the end points** (0, 0) and (1, 1) of the empirical ROC.
-- **Using the Bayes threshold for minmax.** Minmax uses the balance condition `P_M = P_FA`, not `(1 − π0) / π0`.
-- **Using the wrong line.** The minmax point is on `P_D = 1 − P_FA`. The line `P_D = P_FA` is the random-guessing diagonal.
-- **Forgetting the valid range of τ.** In Worked Example 1 the formulas hold only for `τ ≥ 1/2`. Check that your root is inside that range.
-- **Thinking the minmax classifier is the best for every prior.** It only guarantees the same risk for every prior. The Bayes classifier has a lower risk at every prior except `π0*`.
+- **Using the Bayes threshold for minmax.** Minmax uses the balance condition $P_{M} = P_{\mathrm{FA}}$, not $(1 - \pi_{0}) / \pi_{0}$.
+- **Using the wrong line.** The minmax point is on $P_{D} = 1 - P_{\mathrm{FA}}$. The line $P_{D} = P_{\mathrm{FA}}$ is the random-guessing diagonal.
+- **Forgetting the valid range of τ.** In Worked Example 1 the formulas hold only for $\tau \ge 1/2$. Check that your root is inside that range.
+- **Thinking the minmax classifier is the best for every prior.** It only guarantees the same risk for every prior. The Bayes classifier has a lower risk at every prior except $\pi_{0}*$.
 - **Evaluating the empirical risk on the training data.** The unbiasedness theorem needs a test set that is independent of the training process.
-- **Mixing up the roles of m and the class counts.** m is the total number of samples, while `n0` and `n1` are used for the rates.
+- **Mixing up the roles of m and the class counts.** m is the total number of samples, while $n_{0}$ and $n_{1}$ are used for the rates.
 
-## Summary and Exam Recipe
+## 10. Summary and Exam Recipe
 
 **Key formulas**
 
-- Zero-one risk: `R = π0 · P_FA + (1 − π0) · (1 − P_D)`. Bayes threshold: `τ_B = (1 − π0) / π0`.
-- Bayes risk is 0 at `π0 = 0` and at `π0 = 1`, and it is concave in between.
-- A fixed-τ LRT has a straight risk line in `π0`: `1 − P_D` at `π0 = 0` and `P_FA` at `π0 = 1`. It touches the Bayes curve at `π0 = 1 / (1 + τ)`.
-- Minmax: `h_minmax = argmin over h of max over π0 of R(h; π0)`. The condition is `P_M = P_FA`, which is `P_D = 1 − P_FA`.
-- Minmax risk: `P_FA(τ_minmax)`, which equals the peak of the Bayes dome. The least favorable prior is `π0* = 1 / (1 + τ_minmax)`.
-- Lecture example: `τ_minmax = (1 + √5) / 4 ≈ 0.81` and `R ≈ 0.38`.
-- Empirical risk: `R̂ = (1/m) · Σ C(h(x_i), y_i)`. For the zero-one loss it is the error rate.
-- Unbiasedness: `E[R̂] = R(h)` for an i.i.d. test set that is independent of h. The variance is `R · (1 − R) / m`.
-- Hoeffding: `P(|R̂ − R| ≥ ε) ≤ 2 · e^(−2mε²)`.
-- Empirical rates: `P̂_D = n11 / n1` and `P̂_FA = n10 / n0`.
+- Zero-one risk: $R = \pi_{0} \, P_{\mathrm{FA}} + (1 - \pi_{0}) \, (1 - P_{D})$. Bayes threshold: $\tau_B = (1 - \pi_{0}) / \pi_{0}$.
+- Bayes risk is 0 at $\pi_{0} = 0$ and at $\pi_{0} = 1$, and it is concave in between.
+- A fixed-τ LRT has a straight risk line in $\pi_{0}$: $1 - P_{D}$ at $\pi_{0} = 0$ and $P_{\mathrm{FA}}$ at $\pi_{0} = 1$. It touches the Bayes curve at $\pi_{0} = 1 / (1 + \tau)$.
+- Minmax: $h_{minmax} = \operatorname*{arg\,\min}_h \max over \pi_{0} of R(h; \pi_{0})$. The condition is $P_{M} = P_{\mathrm{FA}}$, which is $P_{D} = 1 - P_{\mathrm{FA}}$.
+- Minmax risk: $P_{\mathrm{FA}}(\tau_minmax)$, which equals the peak of the Bayes dome. The least favorable prior is $\pi_{0}* = 1 / (1 + \tau_minmax)$.
+- Lecture example: $\tau_minmax = (1 + \sqrt5) / 4 \approx 0.81$ and $R \approx 0.38$.
+- Empirical risk: $\widehat{R} = (1/m) \, \sum C(h(x_{i}), y_{i})$. For the zero-one loss it is the error rate.
+- Unbiasedness: $E[\widehat{R}] = R(h)$ for an i.i.d. test set that is independent of h. The variance is $R \, (1 - R) / m$.
+- Hoeffding: $P(|\widehat{R} - R| \ge \epsilon) \le 2 \, e^{-2m\epsilon^2}$.
+- Empirical rates: $P̂_D = n_{11} / n_{1}$ and $P̂_FA = n_{10} / n_{0}$.
 
 **Recipe for the analytic minmax question**
 
-1. Compute `Λ(x) = p(x|y0) / p(x|y1)` and solve `Λ(x) < τ` for the NRR, keeping track of the support.
-2. Compute `P_FA(τ)` and `P_D(τ)` over the NRR, with the valid range of τ.
-3. Solve `1 − P_D(τ) = P_FA(τ)` and keep the positive root inside the valid range.
-4. The risk is `P_FA(τ_minmax)`.
+1. Compute $\Lambda(x) = p(x|y_{0}) / p(x|y_{1})$ and solve $\Lambda(x) < \tau$ for the NRR, keeping track of the support.
+2. Compute $P_{\mathrm{FA}}(\tau)$ and $P_{D}(\tau)$ over the NRR, with the valid range of τ.
+3. Solve $1 - P_{D}(\tau) = P_{\mathrm{FA}}(\tau)$ and keep the positive root inside the valid range.
+4. The risk is $P_{\mathrm{FA}}(\tau_minmax)$.
 
 **Recipe for the empirical risk question**
 
-1. Compute `ŷ_i` for every test sample with the given classifier.
-2. Count the samples with `ŷ_i ≠ y_i` and divide by m.
+1. Compute $\hat{y}_i$ for every test sample with the given classifier.
+2. Count the samples with $\hat{y}_i \ne y_{i}$ and divide by m.
 
 **Recipe for the empirical ROC and minmax question**
 
-1. Count `n1` and `n0` from the labels.
-2. Compute `Λ(x_i) = p̂(x_i|y0) / p̂(x_i|y1)` for each sample and sort ascending.
-3. Start at (0, 0). Go through the sorted list: move up by `1/n1` for a y1 sample and right by `1/n0` for a y0 sample. End at (1, 1).
-4. Find where the staircase meets `P_D + P_FA = 1`.
-5. Take the threshold as the midpoint of the two neighbouring sorted Λ values. The risk is about `P̂_FA` at that point.
+1. Count $n_{1}$ and $n_{0}$ from the labels.
+2. Compute $\Lambda(x_{i}) = p̂(x_{i}|y_{0}) / p̂(x_{i}|y_{1})$ for each sample and sort ascending.
+3. Start at (0, 0). Go through the sorted list: move up by $1/n_{1}$ for a y1 sample and right by $1/n_{0}$ for a y0 sample. End at (1, 1).
+4. Find where the staircase meets $P_{D} + P_{\mathrm{FA}} = 1$.
+5. Take the threshold as the midpoint of the two neighbouring sorted Λ values. The risk is about $P̂_FA$ at that point.

@@ -76,102 +76,102 @@ quiz:
     explain: "The rejection region is {x : Λ(x) < τ}, whatever shape that has. When Λ(x) is not monotonic, the region can be an interval or even several intervals."
 ---
 
-## Big Picture
+## 1. Big Picture
 
 This lecture answers three questions about a binary classifier:
 
 1. What is the best possible classifier when we know the priors and the costs? The answer is the Bayes classifier, written as a likelihood ratio test.
-2. How do we measure the quality of any classifier? Through four rates (`P_TP`, `P_FP`, `P_TN`, `P_FN`) and then the risk.
+2. How do we measure the quality of any classifier? Through four rates ($P_{\mathrm{TP}}$, $P_{\mathrm{FP}}$, $P_{\mathrm{TN}}$, $P_{\mathrm{FN}}$) and then the risk.
 3. What if the prior is unknown? We keep the likelihood ratio test but treat its threshold as a free knob. That leads to the ROC curve and the Neyman-Pearson lemma.
 
-In the exams, almost every question on this material is one of: find the LRT rule, find `P_FA` and `P_D`, compute the risk, derive or draw the ROC, or choose a threshold for a given false alarm rate. The last section gives a step-by-step recipe.
+In the exams, almost every question on this material is one of: find the LRT rule, find $P_{\mathrm{FA}}$ and $P_{D}$, compute the risk, derive or draw the ROC, or choose a threshold for a given false alarm rate. The last section gives a step-by-step recipe.
 
-## Conventions Used in This Course
+## 2. Conventions Used in This Course
 
 Read this before anything else, because most mistakes come from mixing conventions.
 
-- There are two classes, `y0` and `y1`. Think of `y0` as the **null hypothesis** ("no target", "healthy") and `y1` as the **alternative** ("target present", "sick").
-- A **positive** decision means deciding `y1`. Deciding `y1` is also called **rejecting the null**.
-- `π0 = P(y0)` is the prior of the null, and `π1 = 1 − π0`.
-- `λ(ŷ, y)` is the loss for predicting `ŷ` when the truth is `y`. The notes write it as `λ_ŷy`:
+- There are two classes, $y_{0}$ and $y_{1}$. Think of $y_{0}$ as the **null hypothesis** ("no target", "healthy") and $y_{1}$ as the **alternative** ("target present", "sick").
+- A **positive** decision means deciding $y_{1}$. Deciding $y_{1}$ is also called **rejecting the null**.
+- $\pi_{0} = P(y_{0})$ is the prior of the null, and $\pi_{1} = 1 - \pi_{0}$.
+- $\lambda(\hat{y}, y)$ is the loss for predicting $\hat{y}$ when the truth is $y$. The notes write it as $\lambda_\hat{y}y$:
 
 | | truth is y0 | truth is y1 |
 | --- | --- | --- |
 | predict y0 | λ00 (correct) | λ01 (miss) |
 | predict y1 | λ10 (false alarm) | λ11 (correct) |
 
-- The likelihood ratio is **`Λ(x) = p(x|y0) / p(x|y1)`**, with the y0 likelihood on top. This is the opposite of many textbooks.
-- Because of that, the decision rule is: decide `y1` when `Λ(x) < τ`, and decide `y0` when `Λ(x) > τ`. A small `Λ` means x is much more likely under y1.
-- The **null rejection region** is the set of x where we decide y1, that is `{x : Λ(x) < τ}`. It is a region of the feature space and is not always a simple half-line.
-- The **risk** (also called expected risk or generalization risk) is `R(h) = E[C(h(x), y)]`, the average cost over the true data distribution. It differs from the empirical risk, which is averaged over a finite dataset (next lecture).
+- The likelihood ratio is **$\Lambda(x) = p(x|y_{0}) / p(x|y_{1})$**, with the y0 likelihood on top. This is the opposite of many textbooks.
+- Because of that, the decision rule is: decide $y_{1}$ when $\Lambda(x) < \tau$, and decide $y_{0}$ when $\Lambda(x) > \tau$. A small $\Lambda$ means x is much more likely under y1.
+- The **null rejection region** is the set of x where we decide y1, that is ${x : \Lambda(x) < \tau}$. It is a region of the feature space and is not always a simple half-line.
+- The **risk** (also called expected risk or generalization risk) is $R(h) = E[C(h(x), y)]$, the average cost over the true data distribution. It differs from the empirical risk, which is averaged over a finite dataset (next lecture).
 
-## Bayesian Decision Theory for Two Classes
+## 3. Bayesian Decision Theory for Two Classes
 
-The goal is to find the hypothesis `h(x)` that minimizes the risk. For two classes the solution can be written as one compact rule:
+The goal is to find the hypothesis $h(x)$ that minimizes the risk. For two classes the solution can be written as one compact rule:
 
-`Λ(x) < τ_B  →  decide y1`, otherwise decide `y0`, where
+$\Lambda(x) < \tau_B \to decide y_{1}$, otherwise decide $y_{0}$, where
 
-`τ_B = ((λ01 − λ11) / (λ10 − λ00)) · ((1 − π0) / π0)`
+$\tau_B = ((\lambda_{01} - \lambda_{11}) / (\lambda_{10} - \lambda_{00})) \, ((1 - \pi_{0}) / \pi_{0})$
 
-This assumes a wrong decision costs more than a right one (`λ10 > λ00` and `λ01 > λ11`). Books arrange the λ differences in different orders, so do not memorize the layout. Memorize what it does: `τ_B` grows when a miss is expensive and when y1 is more probable a priori.
+This assumes a wrong decision costs more than a right one ($\lambda_{10} > \lambda_{00}$ and $\lambda_{01} > \lambda_{11}$). Books arrange the λ differences in different orders, so do not memorize the layout. Memorize what it does: $\tau_B$ grows when a miss is expensive and when y1 is more probable a priori.
 
-### Deriving the Bayes Threshold
+### 3.1 Deriving the Bayes Threshold
 
 The notes state the result directly. Here is where it comes from, so you can rebuild it in the exam.
 
 For one observed x, compare the expected cost of each possible decision:
 
-- Deciding y1 costs `λ11 · p(y1|x) + λ10 · p(y0|x)`.
-- Deciding y0 costs `λ00 · p(y0|x) + λ01 · p(y1|x)`.
+- Deciding y1 costs $\lambda_{11} \, p(y_{1}|x) + \lambda_{10} \, p(y_{0}|x)$.
+- Deciding y0 costs $\lambda_{00} \, p(y_{0}|x) + \lambda_{01} \, p(y_{1}|x)$.
 
 Decide y1 when its cost is smaller:
 
-`(λ10 − λ00) · p(y0|x) < (λ01 − λ11) · p(y1|x)`
+$(\lambda_{10} - \lambda_{00}) \, p(y_{0}|x) < (\lambda_{01} - \lambda_{11}) \, p(y_{1}|x)$
 
-Replace each posterior with prior times likelihood (Bayes rule, the common denominator `p(x)` cancels):
+Replace each posterior with prior times likelihood (Bayes rule, the common denominator $p(x)$ cancels):
 
-`(λ10 − λ00) · π0 · p(x|y0) < (λ01 − λ11) · (1 − π0) · p(x|y1)`
+$(\lambda_{10} - \lambda_{00}) \, \pi_{0} \, p(x|y_{0}) < (\lambda_{01} - \lambda_{11}) \, (1 - \pi_{0}) \, p(x|y_{1})$
 
-Divide both sides by `(λ10 − λ00) · π0 · p(x|y1)` and you get `Λ(x) < τ_B`.
+Divide both sides by $(\lambda_{10} - \lambda_{00}) \, \pi_{0} \, p(x|y_{1})$ and you get $\Lambda(x) < \tau_B$.
 
-### Zero-One Loss and the MAP Classifier
+### 3.2 Zero-One Loss and the MAP Classifier
 
-With zero-one loss, correct decisions cost 0 and wrong ones cost 1: `λ00 = λ11 = 0` and `λ01 = λ10 = 1`. Then:
+With zero-one loss, correct decisions cost 0 and wrong ones cost 1: $\lambda_{00} = \lambda_{11} = 0$ and $\lambda_{01} = \lambda_{10} = 1$. Then:
 
-`τ_B = τ_MAP = (1 − π0) / π0`
+$\tau_B = \tau_MAP = (1 - \pi_{0}) / \pi_{0}$
 
-The rule `Λ(x) < τ_MAP` is the same as `π0 · p(x|y0) < π1 · p(x|y1)`, which means "pick the class with the larger posterior". That is the **MAP classifier**. Sanity check on the direction: a large `π0` makes `τ_MAP` small, so the condition `Λ(x) < τ_MAP` is harder to satisfy and y0 is favored, as it should be.
+The rule $\Lambda(x) < \tau_MAP$ is the same as $\pi_{0} \, p(x|y_{0}) < \pi_{1} \, p(x|y_{1})$, which means "pick the class with the larger posterior". That is the **MAP classifier**. Sanity check on the direction: a large $\pi_{0}$ makes $\tau_MAP$ small, so the condition $\Lambda(x) < \tau_MAP$ is harder to satisfy and y0 is favored, as it should be.
 
-### Worked Example 1: Two Densities on the Unit Interval
+### 3.3 Worked Example 1: Two Densities on the Unit Interval
 
-Given `p(x|y0) = 2x` and `p(x|y1) = 3x²` for `0 ≤ x ≤ 1` (zero outside), with `π0 = 0.4` and zero-one loss. Find the optimum hypothesis.
+Given $p(x|y_{0}) = 2x$ and $p(x|y_{1}) = 3x^2$ for $0 \le x \le 1$ (zero outside), with $\pi_{0} = 0.4$ and zero-one loss. Find the optimum hypothesis.
 
-1. The likelihood ratio is `Λ(x) = 2x / (3x²) = 2 / (3x)` for `0 ≤ x ≤ 1`. Outside [0, 1] both densities are 0, so `Λ` is undefined, but such x never occur.
-2. The threshold is `τ_B = τ_MAP = (1 − 0.4) / 0.4 = 0.6 / 0.4 = 1.5`.
-3. The Bayes rule is: decide y1 when `2 / (3x) < 1.5`.
-4. Solve: `2 / (3x) < 1.5`, so `3x / 2 > 2 / 3`, so `x > 4/9`.
+1. The likelihood ratio is $\Lambda(x) = 2x / (3x^2) = 2 / (3x)$ for $0 \le x \le 1$. Outside [0, 1] both densities are 0, so $\Lambda$ is undefined, but such x never occur.
+2. The threshold is $\tau_B = \tau_MAP = (1 - 0.4) / 0.4 = 0.6 / 0.4 = 1.5$.
+3. The Bayes rule is: decide y1 when $2 / (3x) < 1.5$.
+4. Solve: $2 / (3x) < 1.5$, so $3x / 2 > 2 / 3$, so $x > 4/9$.
 
-The discriminant boundary is `x = 4/9`. For `x` below it we decide y0, and for `x` above it we decide y1. The region `x > 4/9` is the null rejection region.
+The discriminant boundary is $x = 4/9$. For $x$ below it we decide y0, and for $x$ above it we decide y1. The region $x > 4/9$ is the null rejection region.
 
-## The Likelihood Ratio Test and the Four Rates
+## 4. The Likelihood Ratio Test and the Four Rates
 
-The rule `Λ(x) < τ` is called the **likelihood ratio test (LRT)**. In the Bayes classifier τ is forced to be `τ_B`. In the LRT we allow any τ. To ask "how good is this classifier?" we define four quantities. Each one is a probability **conditioned on the true class**.
+The rule $\Lambda(x) < \tau$ is called the **likelihood ratio test (LRT)**. In the Bayes classifier τ is forced to be $\tau_B$. In the LRT we allow any τ. To ask "how good is this classifier?" we define four quantities. Each one is a probability **conditioned on the true class**.
 
-### The four rates
+### 4.1 The four rates
 
-- **True positive rate**: `P_TP = Pr(ŷ = y1 given y = y1) = Pr(Λ(x) < τ given y1)`, which equals the integral of `p(x|y1)` over the region `Λ(x) < τ`. In radar it is the **detection probability** `P_D`.
-- **False positive rate**: `P_FP = Pr(ŷ = y1 given y = y0) = Pr(Λ(x) < τ given y0)`, which equals the integral of `p(x|y0)` over the same region. In radar it is the **false alarm rate** `P_FA`.
-- **True negative rate**: `P_TN = Pr(ŷ = y0 given y = y0) = 1 − P_FP`.
-- **False negative rate**: `P_FN = Pr(ŷ = y0 given y = y1) = 1 − P_TP`. In radar it is the probability of **missing a target**, `P_M`.
+- **True positive rate**: $P_{\mathrm{TP}} = Pr(\hat{y} = y_{1} given y = y_{1}) = Pr(\Lambda(x) < \tau given y_{1})$, which equals the integral of $p(x|y_{1})$ over the region $\Lambda(x) < \tau$. In radar it is the **detection probability** $P_{D}$.
+- **False positive rate**: $P_{\mathrm{FP}} = Pr(\hat{y} = y_{1} given y = y_{0}) = Pr(\Lambda(x) < \tau given y_{0})$, which equals the integral of $p(x|y_{0})$ over the same region. In radar it is the **false alarm rate** $P_{\mathrm{FA}}$.
+- **True negative rate**: $P_{\mathrm{TN}} = Pr(\hat{y} = y_{0} given y = y_{0}) = 1 - P_{\mathrm{FP}}$.
+- **False negative rate**: $P_{\mathrm{FN}} = Pr(\hat{y} = y_{0} given y = y_{1}) = 1 - P_{\mathrm{TP}}$. In radar it is the probability of **missing a target**, $P_{M}$.
 
-Notice that `P_TP` and `P_FP` integrate **the same region** but different likelihoods. As a table, where each row sums to 1:
+Notice that $P_{\mathrm{TP}}$ and $P_{\mathrm{FP}}$ integrate **the same region** but different likelihoods. As a table, where each row sums to 1:
 
 | | decide y0 | decide y1 |
 | --- | --- | --- |
 | truth is y0 | P_TN = 1 − P_FP | P_FP |
 | truth is y1 | P_FN = 1 − P_TP | P_TP |
 
-### Names you will meet
+### 4.2 Names you will meet
 
 | Lecture notation | Radar name | Machine learning name |
 | --- | --- | --- |
@@ -180,163 +180,163 @@ Notice that `P_TP` and `P_FP` integrate **the same region** but different likeli
 | P_TN | none | true negative rate, specificity |
 | P_FN | miss probability P_M | false negative rate, miss rate |
 
-## Risk as a Function of Detection and False Alarm Rates
+## 5. Risk as a Function of Detection and False Alarm Rates
 
-### The general binary formula
+### 5.1 The general binary formula
 
 Start from the definition and split over the true class:
 
-`R(h) = E[C(h(x), y)] = Σ over y of ∫ λ(ŷ, y) · p(x, y) dx = Σ over y of p(y) · ∫ λ(ŷ, y) · p(x|y) dx`
+$R(h) = E[C(h(x), y)] = \sum over y of \int \lambda(\hat{y}, y) \, p(x, y) dx = \sum over y of p(y) \, \int \lambda(\hat{y}, y) \, p(x|y) dx$
 
 In the binary case, for each true class we split x into where we decide y0 and where we decide y1:
 
-`R = π0 · [λ00 · P_TN + λ10 · P_FP] + (1 − π0) · [λ01 · P_FN + λ11 · P_TP]`
+$R = \pi_{0} \, [\lambda_{00} \, P_{\mathrm{TN}} + \lambda_{10} \, P_{\mathrm{FP}}] + (1 - \pi_{0}) \, [\lambda_{01} \, P_{\mathrm{FN}} + \lambda_{11} \, P_{\mathrm{TP}}]$
 
-Now substitute `P_TN = 1 − P_FP` and `P_FN = 1 − P_TP`:
+Now substitute $P_{\mathrm{TN}} = 1 - P_{\mathrm{FP}}$ and $P_{\mathrm{FN}} = 1 - P_{\mathrm{TP}}$:
 
-`R = π0 · [λ00 · (1 − P_FP) + λ10 · P_FP] + (1 − π0) · [λ01 · (1 − P_TP) + λ11 · P_TP]`
+$R = \pi_{0} \, [\lambda_{00} \, (1 - P_{\mathrm{FP}}) + \lambda_{10} \, P_{\mathrm{FP}}] + (1 - \pi_{0}) \, [\lambda_{01} \, (1 - P_{\mathrm{TP}}) + \lambda_{11} \, P_{\mathrm{TP}}]$
 
 and expand:
 
-`R = π0 · (λ10 − λ00) · P_FP + (1 − π0) · (λ11 − λ01) · P_TP + π0 · λ00 + (1 − π0) · λ01`
+$R = \pi_{0} \, (\lambda_{10} - \lambda_{00}) \, P_{\mathrm{FP}} + (1 - \pi_{0}) \, (\lambda_{11} - \lambda_{01}) \, P_{\mathrm{TP}} + \pi_{0} \, \lambda_{00} + (1 - \pi_{0}) \, \lambda_{01}$
 
 Two things to notice:
 
-- The last two terms are constants. The risk depends on the classifier only through `P_FP` and `P_TP`.
-- The risk is **linear** in `(P_FP, P_TP)`. A higher `P_TP` lowers the risk (since `λ11 − λ01` is negative) and a higher `P_FP` raises it.
+- The last two terms are constants. The risk depends on the classifier only through $P_{\mathrm{FP}}$ and $P_{\mathrm{TP}}$.
+- The risk is **linear** in $(P_{\mathrm{FP}}, P_{\mathrm{TP}})$. A higher $P_{\mathrm{TP}}$ lowers the risk (since $\lambda_{11} - \lambda_{01}$ is negative) and a higher $P_{\mathrm{FP}}$ raises it.
 
 **Special case, zero-one loss:**
 
-`R(h) = π0 · P_FP + (1 − π0) · (1 − P_TP) = π0 · P_FA + (1 − π0) · P_M`
+$R(h) = \pi_{0} \, P_{\mathrm{FP}} + (1 - \pi_{0}) \, (1 - P_{\mathrm{TP}}) = \pi_{0} \, P_{\mathrm{FA}} + (1 - \pi_{0}) \, P_{M}$
 
 This is just the probability of making an error.
 
-### Back to Example 1: Computing the Risk
+### 5.2 Back to Example 1: Computing the Risk
 
-For the rule `x > 4/9`:
+For the rule $x > 4/9$:
 
-- `P_FA = ∫ from 4/9 to 1 of 2x dx = 1 − (4/9)² = 1 − 16/81 = 65/81`
-- `P_D = ∫ from 4/9 to 1 of 3x² dx = 1 − (4/9)³ = 1 − 64/729`, so `1 − P_D = 64/729`
-- `R = 0.4 · (65/81) + 0.6 · (64/729) ≈ 0.321 + 0.053 ≈ 0.37`
+- $P_{\mathrm{FA}} = \int_{4/9}^{1} 2x dx = 1 - (4/9)^2 = 1 - 16/81 = 65/81$
+- $P_{D} = \int_{4/9}^{1} 3x^2 dx = 1 - (4/9)^3 = 1 - 64/729$, so $1 - P_{D} = 64/729$
+- $R = 0.4 \, (65/81) + 0.6 \, (64/729) \approx 0.321 + 0.053 \approx 0.37$
 
-Sanity check: always answering y0 would have risk `π1 = 0.6`, and always answering y1 would have risk `π0 = 0.4`. The Bayes classifier must do at least as well as the better of those, and `0.37 < 0.4` confirms it.
+Sanity check: always answering y0 would have risk $\pi_{1} = 0.6$, and always answering y1 would have risk $\pi_{0} = 0.4$. The Bayes classifier must do at least as well as the better of those, and $0.37 < 0.4$ confirms it.
 
-## Worked Example 2: Two Gaussian Classes in 2D
+## 6. Worked Example 2: Two Gaussian Classes in 2D
 
-Let `x = [x1, x2]` in the plane, with the components independent and each having variance `σ²`. The class densities are
+Let $x = [x_{1}, x_{2}]$ in the plane, with the components independent and each having variance $\sigma^{2}$. The class densities are
 
-`p(x|y0) = (1 / (2πσ²)) · exp( −(x − μ0)ᵀ(x − μ0) / (2σ²) )`
+$p(x|y_{0}) = (1 / (2\pi\sigma^{2})) \, \exp( -(x - \mu_{0})^{\top}(x - \mu_{0}) / (2\sigma^{2}) )$
 
-and the same with `μ1` for y1. The prior `π0` is known and the loss is zero-one. Find the optimum classifier.
+and the same with $\mu_{1}$ for y1. The prior $\pi_{0}$ is known and the loss is zero-one. Find the optimum classifier.
 
 **Step 1.** The likelihood ratio is
 
-`Λ(x) = exp( [ (x − μ1)ᵀ(x − μ1) − (x − μ0)ᵀ(x − μ0) ] / (2σ²) )`
+$\Lambda(x) = \exp( [ (x - \mu_{1})^{\top}(x - \mu_{1}) - (x - \mu_{0})^{\top}(x - \mu_{0}) ] / (2\sigma^{2}) )$
 
-and `τ_B = (1 − π0) / π0`.
+and $\tau_B = (1 - \pi_{0}) / \pi_{0}$.
 
-**Step 2.** Take the log, which is allowed because ln is increasing. Decide y1 when `ln Λ(x) < ln τ_B`.
+**Step 2.** Take the log, which is allowed because ln is increasing. Decide y1 when $\ln \Lambda(x) < \ln \tau_B$.
 
-**Step 3.** Expand the squares. The `xᵀx` terms cancel, and `xᵀμ = μᵀx`:
+**Step 3.** Expand the squares. The $x^\top x$ terms cancel, and $x^{\top}\mu = \mu^{\top}x$:
 
-`(x − μ1)ᵀ(x − μ1) − (x − μ0)ᵀ(x − μ0) = 2(μ0 − μ1)ᵀx + μ1ᵀμ1 − μ0ᵀμ0`
+$(x - \mu_{1})^{\top}(x - \mu_{1}) - (x - \mu_{0})^{\top}(x - \mu_{0}) = 2(\mu_{0} - \mu_{1})^{\top}x + \mu_{1}^{\top}\mu_{1} - \mu_{0}^{\top}\mu_{0}$
 
 **Step 4.** Collect everything on one side. We decide y1 when
 
-`2(μ0 − μ1)ᵀx + μ1ᵀμ1 − μ0ᵀμ0 − 2σ² · [ln(1 − π0) − ln π0] < 0`
+$2(\mu_{0} - \mu_{1})^{\top}x + \mu_{1}^{\top}\mu_{1} - \mu_{0}^{\top}\mu_{0} - 2\sigma^{2} \, [\ln(1 - \pi_{0}) - \ln \pi_{0}] < 0$
 
 and y0 when it is greater than 0.
 
-The left side is a **linear discriminant function** `f(x) = wᵀx + b` with
+The left side is a **linear discriminant function** $f(x) = w^{\top}x + b$ with
 
-- `w = 2(μ0 − μ1)`
-- `b = μ1ᵀμ1 − μ0ᵀμ0 − 2σ² · [ln(1 − π0) − ln π0]`
+- $w = 2(\mu_{0} - \mu_{1})$
+- $b = \mu_{1}^{\top}\mu_{1} - \mu_{0}^{\top}\mu_{0} - 2\sigma^{2} \, [\ln(1 - \pi_{0}) - \ln \pi_{0}]$
 
-We decide y1 when `f(x) < 0`.
+We decide y1 when $f(x) < 0$.
 
 What this means geometrically:
 
-- The boundary `f(x) = 0` is a line (a hyperplane in higher dimensions) perpendicular to `μ0 − μ1`.
-- With equal priors (`π0 = 0.5`) the log term vanishes and `f(x) = 2(μ0 − μ1)ᵀ(x − (μ0 + μ1)/2)`. The boundary is the perpendicular bisector of the segment joining the two means.
-- A larger `π0` pushes the boundary toward `μ1`, which enlarges the y0 region. The classifier needs stronger evidence to say y1.
+- The boundary $f(x) = 0$ is a line (a hyperplane in higher dimensions) perpendicular to $\mu_{0} - \mu_{1}$.
+- With equal priors ($\pi_{0} = 0.5$) the log term vanishes and $f(x) = 2(\mu_{0} - \mu_{1})^{\top}(x - (\mu_{0} + \mu_{1})/2)$. The boundary is the perpendicular bisector of the segment joining the two means.
+- A larger $\pi_{0}$ pushes the boundary toward $\mu_{1}$, which enlarges the y0 region. The classifier needs stronger evidence to say y1.
 
 This is the first appearance of a linear classifier, which is the topic of a later lecture.
 
-## When the Prior Is Unknown
+## 7. When the Prior Is Unknown
 
-Computing `τ_B` needs the prior `π0` (and the costs). In many real problems the prior is unknown, or it changes from place to place. Think of the probability that a given radar signal comes from a real enemy plane, or the prevalence of a disease in a new region.
+Computing $\tau_B$ needs the prior $\pi_{0}$ (and the costs). In many real problems the prior is unknown, or it changes from place to place. Think of the probability that a given radar signal comes from a real enemy plane, or the prevalence of a disease in a new region.
 
 When the prior is unknown we rely **only on the likelihood functions**, which can be estimated from labeled examples of each class separately. Such classifiers are called **non-Bayesian**.
 
 In the binary case the first non-Bayesian classifier is the **LRT** itself:
 
-`Λ(x) < τ  →  y1`, with τ now a free parameter we can tune.
+$\Lambda(x) < \tau \to y_{1}$, with τ now a free parameter we can tune.
 
-- Every value of τ gives a valid classifier with its own pair `(P_FA, P_D)`.
-- The LRT is **not optimal in general** (we do not know the risk without the prior). It is optimal only at the single point `τ = τ_B`, where it coincides with the Bayes classifier.
-- Raising τ makes the condition `Λ(x) < τ` true for more x, so the rejection region grows. Both `P_FA` and `P_D` go up. There is a trade-off: catching more targets means raising more false alarms.
+- Every value of τ gives a valid classifier with its own pair $(P_{\mathrm{FA}}, P_{D})$.
+- The LRT is **not optimal in general** (we do not know the risk without the prior). It is optimal only at the single point $\tau = \tau_B$, where it coincides with the Bayes classifier.
+- Raising τ makes the condition $\Lambda(x) < \tau$ true for more x, so the rejection region grows. Both $P_{\mathrm{FA}}$ and $P_{D}$ go up. There is a trade-off: catching more targets means raising more false alarms.
 
 The ROC curve shows this whole trade-off in one picture.
 
-## The ROC Curve
+## 8. The ROC Curve
 
-The **receiver operating characteristic (ROC)** is a graph of `P_D` (vertical axis) against `P_FA` (horizontal axis) for the LRT, obtained by sweeping τ from 0 to ∞.
+The **receiver operating characteristic (ROC)** is a graph of $P_{D}$ (vertical axis) against $P_{\mathrm{FA}}$ (horizontal axis) for the LRT, obtained by sweeping τ from 0 to ∞.
 
-### Building the curve
+### 8.1 Building the curve
 
-- At `τ = 0`: `P_D = Pr(Λ(x) < 0 given y1) = 0` and `P_FA = Pr(Λ(x) < 0 given y0) = 0`. The classifier never decides y1. This is the point (0, 0).
-- At `τ = ∞`: `P_D = Pr(Λ(x) < ∞) = 1` and `P_FA = 1`. The classifier always decides y1. This is the point (1, 1).
+- At $\tau = 0$: $P_{D} = Pr(\Lambda(x) < 0 given y_{1}) = 0$ and $P_{\mathrm{FA}} = Pr(\Lambda(x) < 0 given y_{0}) = 0$. The classifier never decides y1. This is the point (0, 0).
+- At $\tau = \infty$: $P_{D} = Pr(\Lambda(x) < \infty) = 1$ and $P_{\mathrm{FA}} = 1$. The classifier always decides y1. This is the point (1, 1).
 - As τ increases from 0 to ∞, the point moves from (0, 0) to (1, 1).
 
-### Properties worth knowing
+### 8.2 Properties worth knowing
 
 Some of these were not written in the notes, but you should know them.
 
 - The ROC depends only on the likelihoods, **not on the priors or costs**. That is the whole reason to use it when the prior is unknown.
-- The diagonal `P_D = P_FA` is a classifier that guesses randomly (x carries no information). A good LRT lies above the diagonal. The closer the curve gets to the top-left corner (0, 1), the better the classifier.
-- The ROC of an LRT is monotonic and concave. Its slope at the point produced by τ is **`1/τ`**. Small τ gives a steep part near (0, 0), large τ gives a flat part near (1, 1).
+- The diagonal $P_{D} = P_{\mathrm{FA}}$ is a classifier that guesses randomly (x carries no information). A good LRT lies above the diagonal. The closer the curve gets to the top-left corner (0, 1), the better the classifier.
+- The ROC of an LRT is monotonic and concave. Its slope at the point produced by τ is **$1/\tau$**. Small τ gives a steep part near (0, 0), large τ gives a flat part near (1, 1).
 - The **area under the curve (AUC)** summarizes a ROC in one number: 0.5 for random guessing and 1 for a perfect classifier.
-- Constant-risk lines in the ROC plane have slope `1/τ_B`. So the Bayes classifier sits where the ROC has slope `1/τ_B`, the point where a constant-risk line just touches the curve.
-- Different pairs of distributions can have **the same ROC** (see Sheet 1 Questions 3 and 4 below), because the ROC only depends on the distribution of `Λ(x)`.
+- Constant-risk lines in the ROC plane have slope $1/\tau_B$. So the Bayes classifier sits where the ROC has slope $1/\tau_B$, the point where a constant-risk line just touches the curve.
+- Different pairs of distributions can have **the same ROC** (see Sheet 1 Questions 3 and 4 below), because the ROC only depends on the distribution of $\Lambda(x)$.
 
-## The Neyman-Pearson Lemma
+## 9. The Neyman-Pearson Lemma
 
-**Statement.** The LRT gives the maximum detection rate at any given false alarm rate. In other words, among all classifiers with `P_FA ≤ η`, the LRT with the threshold chosen so that `P_FA = η` has the largest `P_D`.
+**Statement.** The LRT gives the maximum detection rate at any given false alarm rate. In other words, among all classifiers with $P_{\mathrm{FA}} \le \eta$, the LRT with the threshold chosen so that $P_{\mathrm{FA}} = \eta$ has the largest $P_{D}$.
 
 It solves the constrained problem:
 
-`maximize P_D subject to P_FA ≤ η`
+$maximize P_{D} subject to P_{\mathrm{FA}} \le \eta$
 
-Here η is the maximum false alarm rate we are willing to accept. On the ROC plot, the LRT curve lies on or above the ROC of every other classifier. At any vertical line `P_FA = η`, the LRT's `P_D` is the highest.
+Here η is the maximum false alarm rate we are willing to accept. On the ROC plot, the LRT curve lies on or above the ROC of every other classifier. At any vertical line $P_{\mathrm{FA}} = \eta$, the LRT's $P_{D}$ is the highest.
 
-**Intuition.** Think of the false alarm budget η as money, and of each x as an item that costs `p(x|y0)` of false alarm budget and gives `p(x|y1)` of detection. The best value for money comes from the x with the largest ratio `p(x|y1) / p(x|y0) = 1 / Λ(x)`, which are the points with the smallest `Λ`. Fill the budget starting from the smallest `Λ`. This is exactly the region `{x : Λ(x) < τ}`.
+**Intuition.** Think of the false alarm budget η as money, and of each x as an item that costs $p(x|y_{0})$ of false alarm budget and gives $p(x|y_{1})$ of detection. The best value for money comes from the x with the largest ratio $p(x|y_{1}) / p(x|y_{0}) = 1 / \Lambda(x)$, which are the points with the smallest $\Lambda$. Fill the budget starting from the smallest $\Lambda$. This is exactly the region ${x : \Lambda(x) < \tau}$.
 
 **Recipe when a maximum false alarm rate is given:**
 
-1. Write the rejection region `{x : Λ(x) < τ}` in terms of τ.
-2. Compute `P_FA(τ)`.
-3. Solve `P_FA(τ) = η` for τ.
-4. Plug τ into `P_D(τ)`.
+1. Write the rejection region ${x : \Lambda(x) < \tau}$ in terms of τ.
+2. Compute $P_{\mathrm{FA}}(\tau)$.
+3. Solve $P_{\mathrm{FA}}(\tau) = \eta$ for τ.
+4. Plug τ into $P_{D}(\tau)$.
 
-## Worked Example 3: Uniform Against Linear Density
+## 10. Worked Example 3: Uniform Against Linear Density
 
-Given `f(x|y0) = 1` and `f(x|y1) = 2x` for `0 ≤ x ≤ 1` (zero otherwise).
+Given $f(x|y_{0}) = 1$ and $f(x|y_{1}) = 2x$ for $0 \le x \le 1$ (zero otherwise).
 
 1. Find the LRT rule.
-2. Find `P_D` and `P_FA` as functions of τ.
+2. Find $P_{D}$ and $P_{\mathrm{FA}}$ as functions of τ.
 3. Find the ROC relation.
-4. Find `P_D` when `P_FA = 0.1`.
+4. Find $P_{D}$ when $P_{\mathrm{FA}} = 0.1$.
 
-**1. The LRT rule.** `Λ(x) = 1 / (2x)`. We decide y1 when `1 / (2x) < τ`, which is `2x > 1/τ`, so `x > 1 / (2τ)`. The null rejection region is `x > 1/(2τ)` with `0 ≤ x ≤ 1`.
+**1. The LRT rule.** $\Lambda(x) = 1 / (2x)$. We decide y1 when $1 / (2x) < \tau$, which is $2x > 1/\tau$, so $x > 1 / (2\tau)$. The null rejection region is $x > 1/(2\tau)$ with $0 \le x \le 1$.
 
-**2. Rates as functions of τ.** The region is non-empty only when `0 < 1/(2τ) < 1`, which means `1/2 < τ < ∞`. For `τ ≤ 1/2` the region is empty and `P_D = P_FA = 0`. For `τ > 1/2`:
+**2. Rates as functions of τ.** The region is non-empty only when $0 < 1/(2\tau) < 1$, which means $1/2 < \tau < \infty$. For $\tau \le 1/2$ the region is empty and $P_{D} = P_{\mathrm{FA}} = 0$. For $\tau > 1/2$:
 
-- `P_D = ∫ from 1/(2τ) to 1 of 2x dx = 1 − 1/(4τ²)`
-- `P_FA = ∫ from 1/(2τ) to 1 of 1 dx = 1 − 1/(2τ)`
+- $P_{D} = \int_{1/(2\tau)}^{1} 2x dx = 1 - 1/(4\tau^{2})$
+- $P_{\mathrm{FA}} = \int_{1/(2\tau)}^{1} 1 dx = 1 - 1/(2\tau)$
 
-**3. The ROC relation.** From the false alarm rate, `1/(2τ) = 1 − P_FA`. Squaring gives `1/(4τ²) = (1 − P_FA)²`. Then
+**3. The ROC relation.** From the false alarm rate, $1/(2\tau) = 1 - P_{\mathrm{FA}}$. Squaring gives $1/(4\tau^{2}) = (1 - P_{\mathrm{FA}})^2$. Then
 
-`P_D = 1 − (1 − P_FA)² = 2·P_FA − P_FA² = P_FA · (2 − P_FA)`
+$P_{D} = 1 - (1 - P_{\mathrm{FA}})^2 = 2\,P_{\mathrm{FA}} - P_{\mathrm{FA}}^2 = P_{\mathrm{FA}} \, (2 - P_{\mathrm{FA}})$
 
 This is a concave parabola from (0, 0) to (1, 1) lying above the diagonal.
 
@@ -355,86 +355,86 @@ This is a concave parabola from (0, 0) to (1, 1) lying above the diagonal.
   <text x="30" y="24" textAnchor="middle" fontSize="10" fill="currentColor">1</text>
 </svg>
 
-**4. At `P_FA = 0.1`.** `P_D = 0.1 · (2 − 0.1) = 0.19`. The threshold at this operating point comes from `0.1 = 1 − 1/(2τ)`, so `1/(2τ) = 0.9`, `2τ = 10/9` and `τ = 5/9 ≈ 0.556`.
+**4. At $P_{\mathrm{FA}} = 0.1$.** $P_{D} = 0.1 \, (2 - 0.1) = 0.19$. The threshold at this operating point comes from $0.1 = 1 - 1/(2\tau)$, so $1/(2\tau) = 0.9$, $2\tau = 10/9$ and $\tau = 5/9 \approx 0.556$.
 
-## Related Exam Questions
+## 11. Related Exam Questions
 
 These come from Sheet 1 and the 2025 midterm. Try each one yourself before reading the solution. The empirical ROC and minimax questions (Sheet 1 Question 5 and Midterm Question 2 part a) belong to the next lecture.
 
-### Sheet 1 Question 1
+### 11.1 Sheet 1 Question 1
 
-The joint distribution for `x ≥ 0` is `p(x, y0) = 0.3·e^(−x)` and `p(x, y1) = 1.4·e^(−2x)`.
+The joint distribution for $x \ge 0$ is $p(x, y_{0}) = 0.3\,e^{-x}$ and $p(x, y_{1}) = 1.4\,e^{-2x}$.
 
-**(a) The zero-one loss Bayes decision at x = 2.** The zero-one Bayes classifier is the MAP classifier, so compare the joints: `p(2, y0) = 0.3·e^(−2) ≈ 0.0406` and `p(2, y1) = 1.4·e^(−4) ≈ 0.0256`. The larger one is y0, so the output is **y0**.
+**(a) The zero-one loss Bayes decision at x = 2.** The zero-one Bayes classifier is the MAP classifier, so compare the joints: $p(2, y_{0}) = 0.3\,e^{-2} \approx 0.0406$ and $p(2, y_{1}) = 1.4\,e^{-4} \approx 0.0256$. The larger one is y0, so the output is **y0**.
 
 **(b) Prior and likelihood ratio.** Integrate the joint over x:
 
-- `π0 = ∫ from 0 to ∞ of 0.3·e^(−x) dx = 0.3`
-- `π1 = ∫ from 0 to ∞ of 1.4·e^(−2x) dx = 1.4 / 2 = 0.7`
+- $\pi_{0} = \int_{0}^{\infty} 0.3\,e^{-x} dx = 0.3$
+- $\pi_{1} = \int_{0}^{\infty} 1.4\,e^{-2x} dx = 1.4 / 2 = 0.7$
 
-Divide the joint by the prior: `p(x|y0) = e^(−x)` and `p(x|y1) = 2·e^(−2x)`. Then `Λ(x) = e^(−x) / (2·e^(−2x)) = e^x / 2`.
+Divide the joint by the prior: $p(x|y_{0}) = e^{-x}$ and $p(x|y_{1}) = 2\,e^{-2x}$. Then $\Lambda(x) = e^{-x} / (2\,e^{-2x}) = e^x / 2$.
 
-**(c) Generalization risk.** The threshold is `τ = (1 − 0.3) / 0.3 = 7/3`. The rejection region is `e^x / 2 < 7/3`, which gives `e^x < 14/3`, so `x < ln(14/3) ≈ 1.54`. Check against part (a): x = 2 is outside this region, so y0, as found.
+**(c) Generalization risk.** The threshold is $\tau = (1 - 0.3) / 0.3 = 7/3$. The rejection region is $e^x / 2 < 7/3$, which gives $e^x < 14/3$, so $x < \ln(14/3) \approx 1.54$. Check against part (a): x = 2 is outside this region, so y0, as found.
 
-- `P_FA = ∫ from 0 to ln(14/3) of e^(−x) dx = 1 − 3/14 = 11/14`
-- `P_D = ∫ from 0 to ln(14/3) of 2e^(−2x) dx = 1 − (3/14)² = 1 − 9/196 = 187/196`
-- `R = 0.3 · (11/14) + 0.7 · (9/196) ≈ 0.2357 + 0.0321 ≈ 0.268`
+- $P_{\mathrm{FA}} = \int_{0}^{\ln(14/3)} e^{-x} dx = 1 - 3/14 = 11/14$
+- $P_{D} = \int_{0}^{\ln(14/3)} 2e^{-2x} dx = 1 - (3/14)^2 = 1 - 9/196 = 187/196$
+- $R = 0.3 \, (11/14) + 0.7 \, (9/196) \approx 0.2357 + 0.0321 \approx 0.268$
 
-### Sheet 1 Question 2
+### 11.2 Sheet 1 Question 2
 
-The joint distribution for `0 ≤ x ≤ 2` is `p(x, y0) = 0.2` and `p(x, y1) = 0.3x`. The sheet gives no solution, so this one is worked out here.
+The joint distribution for $0 \le x \le 2$ is $p(x, y_{0}) = 0.2$ and $p(x, y_{1}) = 0.3x$. The sheet gives no solution, so this one is worked out here.
 
-**(a) Decision at x = 1.** `p(1, y0) = 0.2` and `p(1, y1) = 0.3`. The larger is y1, so the output is **y1**.
+**(a) Decision at x = 1.** $p(1, y_{0}) = 0.2$ and $p(1, y_{1}) = 0.3$. The larger is y1, so the output is **y1**.
 
 **(b) Prior and likelihood ratio.**
 
-- `π0 = ∫ from 0 to 2 of 0.2 dx = 0.4`
-- `π1 = ∫ from 0 to 2 of 0.3x dx = 0.3 · 2 = 0.6` (they add to 1, a good check)
-- `p(x|y0) = 0.2 / 0.4 = 0.5` and `p(x|y1) = 0.3x / 0.6 = 0.5x`
-- `Λ(x) = 0.5 / (0.5x) = 1/x`
+- $\pi_{0} = \int_{0}^{2} 0.2 dx = 0.4$
+- $\pi_{1} = \int_{0}^{2} 0.3x dx = 0.3 \, 2 = 0.6$ (they add to 1, a good check)
+- $p(x|y_{0}) = 0.2 / 0.4 = 0.5$ and $p(x|y_{1}) = 0.3x / 0.6 = 0.5x$
+- $\Lambda(x) = 0.5 / (0.5x) = 1/x$
 
-**(c) Generalization risk.** `τ = 0.6 / 0.4 = 1.5`. The rejection region is `1/x < 1.5`, so `x > 2/3`.
+**(c) Generalization risk.** $\tau = 0.6 / 0.4 = 1.5$. The rejection region is $1/x < 1.5$, so $x > 2/3$.
 
-- `P_FA = ∫ from 2/3 to 2 of 0.5 dx = 0.5 · (4/3) = 2/3`
-- `P_D = ∫ from 2/3 to 2 of 0.5x dx = 0.25 · (4 − 4/9) = 8/9`
-- `R = 0.4 · (2/3) + 0.6 · (1/9) = 0.2667 + 0.0667 = 1/3`
+- $P_{\mathrm{FA}} = \int_{2/3}^{2} 0.5 dx = 0.5 \, (4/3) = 2/3$
+- $P_{D} = \int_{2/3}^{2} 0.5x dx = 0.25 \, (4 - 4/9) = 8/9$
+- $R = 0.4 \, (2/3) + 0.6 \, (1/9) = 0.2667 + 0.0667 = 1/3$
 
-### Sheet 1 Question 3
+### 11.3 Sheet 1 Question 3
 
-Likelihoods `p(x|y0) = 1` and `p(x|y1) = 2x` on `(0, 1]`. This is exactly Worked Example 3 above:
+Likelihoods $p(x|y_{0}) = 1$ and $p(x|y_{1}) = 2x$ on $(0, 1]$. This is exactly Worked Example 3 above:
 
-- **(a)** LRT: `x > 1/(2τ)`, and the null rejection region is `(1/(2τ), 1]` when `τ ≥ 1/2`.
-- **(b)** `P_FA(τ) = 1 − 1/(2τ)`.
-- **(c)** `P_D(τ) = 1 − 1/(4τ²)`.
-- **(d)** ROC: `P_D = 2·P_FA − P_FA² = P_FA · (2 − P_FA)`, the curve drawn in the sheet's Figure 1.
+- **(a)** LRT: $x > 1/(2\tau)$, and the null rejection region is $(1/(2\tau), 1]$ when $\tau \ge 1/2$.
+- **(b)** $P_{\mathrm{FA}}(\tau) = 1 - 1/(2\tau)$.
+- **(c)** $P_{D}(\tau) = 1 - 1/(4\tau^{2})$.
+- **(d)** ROC: $P_{D} = 2\,P_{\mathrm{FA}} - P_{\mathrm{FA}}^2 = P_{\mathrm{FA}} \, (2 - P_{\mathrm{FA}})$, the curve drawn in the sheet's Figure 1.
 
-### Sheet 1 Question 4
+### 11.4 Sheet 1 Question 4
 
-Likelihoods `p(x|y0) = e^(−x)` and `p(x|y1) = 2e^(−2x)` for `x ≥ 0`. The sheet gives no solution, so here it is.
+Likelihoods $p(x|y_{0}) = e^{-x}$ and $p(x|y_{1}) = 2e^{-2x}$ for $x \ge 0$. The sheet gives no solution, so here it is.
 
-**(a)** `Λ(x) = e^(−x) / (2e^(−2x)) = e^x / 2`. We decide y1 when `e^x / 2 < τ`, which means `x < ln(2τ)`. The null rejection region is `[0, ln(2τ))`, non-empty only when `τ > 1/2`. For `τ ≤ 1/2` it is empty.
+**(a)** $\Lambda(x) = e^{-x} / (2e^{-2x}) = e^x / 2$. We decide y1 when $e^x / 2 < \tau$, which means $x < \ln(2\tau)$. The null rejection region is $[0, \ln(2\tau))$, non-empty only when $\tau > 1/2$. For $\tau \le 1/2$ it is empty.
 
-**(b)** `P_FA(τ) = ∫ from 0 to ln(2τ) of e^(−x) dx = 1 − 1/(2τ)`.
+**(b)** $P_{\mathrm{FA}}(\tau) = \int_{0}^{\ln(2\tau)} e^{-x} dx = 1 - 1/(2\tau)$.
 
-**(c)** `P_D(τ) = ∫ from 0 to ln(2τ) of 2e^(−2x) dx = 1 − 1/(4τ²)`.
+**(c)** $P_{D}(\tau) = \int_{0}^{\ln(2\tau)} 2e^{-2x} dx = 1 - 1/(4\tau^{2})$.
 
-**(d)** Eliminating τ as in Example 3: `P_D = 2·P_FA − P_FA²`.
+**(d)** Eliminating τ as in Example 3: $P_{D} = 2\,P_{\mathrm{FA}} - P_{\mathrm{FA}}^2$.
 
-This is the **same ROC as Question 3**, even though the densities are different. In Question 3 we decide y1 on the right side (`x > 1/(2τ)`), here on the left side (`x < ln(2τ)`). It shows that the ROC only depends on the distribution of `Λ(x)`.
+This is the **same ROC as Question 3**, even though the densities are different. In Question 3 we decide y1 on the right side ($x > 1/(2\tau)$), here on the left side ($x < \ln(2\tau)$). It shows that the ROC only depends on the distribution of $\Lambda(x)$.
 
-### Midterm 2025 Question 2 Part b
+### 11.5 Midterm 2025 Question 2 Part b
 
-Given `P(y = 0) = 0.4`, `p(x|y0) = 2e^(−2x)` and `p(x|y1) = 10x·e^(−5x²)` for `x ≥ 0`.
+Given $P(y = 0) = 0.4$, $p(x|y_{0}) = 2e^{-2x}$ and $p(x|y_{1}) = 10x\,e^{-5x^2}$ for $x \ge 0$.
 
 **(i) The Bayes hypothesis and the Bayes risk.**
 
-The likelihood ratio is `Λ(x) = 2e^(−2x) / (10x·e^(−5x²)) = e^(5x² − 2x) / (5x)`, and `τ = 0.6 / 0.4 = 1.5`.
+The likelihood ratio is $\Lambda(x) = 2e^{-2x} / (10x\,e^{-5x^2}) = e^{5x^2 - 2x} / (5x)$, and $\tau = 0.6 / 0.4 = 1.5$.
 
-The null rejection region is `ln Λ(x) < ln τ`:
+The null rejection region is $\ln \Lambda(x) < \ln \tau$:
 
-`5x² − 2x − ln x − ln 5 < ln 1.5`, which is `g(x) = 5x² − 2x − ln x − ln 7.5 < 0`
+$5x^2 - 2x - \ln x - \ln 5 < \ln 1.5$, which is $g(x) = 5x^2 - 2x - \ln x - \ln 7.5 < 0$
 
-The function `g(x)` is large and positive near 0 (because of `−ln x`) and for large x (because of `5x²`), so it can only be negative in a middle range. Evaluate it at a few points to locate the sign changes:
+The function $g(x)$ is large and positive near 0 (because of $-\ln x$) and for large x (because of $5x^2$), so it can only be negative in a middle range. Evaluate it at a few points to locate the sign changes:
 
 | x | g(x) |
 | --- | --- |
@@ -444,57 +444,57 @@ The function `g(x)` is large and positive near 0 (because of `−ln x`) and for 
 | 0.8 | −0.192 |
 | 0.9 | 0.340 |
 
-The sign changes between 0.1 and 0.2, and between 0.8 and 0.9. A numerical method such as Newton-Raphson gives the roots `b1 ≈ 0.1133` and `b2 ≈ 0.8386`. The rejection region is the **interval** `(b1, b2)`: decide y1 inside it, and y0 outside it.
+The sign changes between 0.1 and 0.2, and between 0.8 and 0.9. A numerical method such as Newton-Raphson gives the roots $b_{1} \approx 0.1133$ and $b_{2} \approx 0.8386$. The rejection region is the **interval** $(b1, b2)$: decide y1 inside it, and y0 outside it.
 
-- `P_FA = ∫ from b1 to b2 of 2e^(−2x) dx = e^(−2·b1) − e^(−2·b2) ≈ 0.6103`
-- `P_D = ∫ from b1 to b2 of 10x·e^(−5x²) dx = e^(−5·b1²) − e^(−5·b2²) ≈ 0.9081`
-- Bayes risk: `R = 0.4 · 0.6103 + 0.6 · (1 − 0.9081) ≈ 0.299`
+- $P_{\mathrm{FA}} = \int_{b_{1}}^{b_{2}} 2e^{-2x} dx = e^{-2\,b_{1}} - e^{-2\,b_{2}} \approx 0.6103$
+- $P_{D} = \int_{b_{1}}^{b_{2}} 10x\,e^{-5x^2} dx = e^{-5\,b_1^2} - e^{-5\,b_2^2} \approx 0.9081$
+- Bayes risk: $R = 0.4 \, 0.6103 + 0.6 \, (1 - 0.9081) \approx 0.299$
 
 The solution sheet does not state the final risk. This value is computed here, so double-check it.
 
 **(ii) LRT threshold for a false alarm rate not exceeding 5%.**
 
-This is a Neyman-Pearson problem: maximize `P_D` subject to `P_FA ≤ 0.05`. The solution is the LRT region `{x : Λ(x) < τ}` with τ chosen so that `P_FA = 0.05`.
+This is a Neyman-Pearson problem: maximize $P_{D}$ subject to $P_{\mathrm{FA}} \le 0.05$. The solution is the LRT region ${x : \Lambda(x) < \tau}$ with τ chosen so that $P_{\mathrm{FA}} = 0.05$.
 
-Look at the shape of `1/Λ(x) = 5x · e^(2x − 5x²)`. It has a single peak where the derivative is zero: `1/x + 2 − 10x = 0`, which gives `10x² − 2x − 1 = 0`, so `x* = (1 + √11) / 10 ≈ 0.4317`. At the peak `1/Λ ≈ 2.016`, so the smallest value of Λ is about 0.496.
+Look at the shape of $1/\Lambda(x) = 5x \, e^{2x - 5x^2}$. It has a single peak where the derivative is zero: $1/x + 2 - 10x = 0$, which gives $10x^2 - 2x - 1 = 0$, so $x* = (1 + \sqrt11) / 10 \approx 0.4317$. At the peak $1/\Lambda \approx 2.016$, so the smallest value of Λ is about 0.496.
 
-So a small region `{Λ < τ}` is a small interval `[a, b]` around 0.43, and we need `e^(−2a) − e^(−2b) = 0.05`. Solving numerically:
+So a small region ${\Lambda < \tau}$ is a small interval $[a, b]$ around 0.43, and we need $e^{-2a} - e^{-2b} = 0.05$. Solving numerically:
 
-- `τ ≈ 0.4995`
-- region `[a, b] ≈ [0.4023, 0.4615]`
-- `P_FA = 0.05` and `P_D ≈ 0.10`
+- $\tau \approx 0.4995$
+- region $[a, b] \approx [0.4023, 0.4615]$
+- $P_{\mathrm{FA}} = 0.05$ and $P_{D} \approx 0.10$
 
-> **Warning about the posted solution.** The solution in the exam PDF reports `x1 ≈ 1.498`, `x2 ≈ 21.49` and `τ ≈ 0.0020`. With that interval, `P_FA` is indeed 0.05, but `P_D` is only about `1.3 × 10⁻⁵`, which is nearly the worst possible detection rate. Also, `Λ(x)` never gets lower than about 0.496, so no x satisfies `Λ(x) < 0.002`. That point is a stationary point of the Lagrangian, not the maximizer. Our result above gives about 7,500 times more detection at the same false alarm rate. Please confirm this with your instructor before relying on either version.
+> **Warning about the posted solution.** The solution in the exam PDF reports $x_{1} \approx 1.498$, $x_{2} \approx 21.49$ and $\tau \approx 0.0020$. With that interval, $P_{\mathrm{FA}}$ is indeed 0.05, but $P_{D}$ is only about $1.3 \times 10^-⁵$, which is nearly the worst possible detection rate. Also, $\Lambda(x)$ never gets lower than about 0.496, so no x satisfies $\Lambda(x) < 0.002$. That point is a stationary point of the Lagrangian, not the maximizer. Our result above gives about 7,500 times more detection at the same false alarm rate. Please confirm this with your instructor before relying on either version.
 
-## Common Mistakes
+## 12. Common Mistakes
 
-- **Flipping Λ.** If you compute `p(x|y1) / p(x|y0)` you must also flip the inequality. Do not mix the two conventions.
-- **Wrong prior ratio.** For zero-one loss it is `τ = (1 − π0) / π0`, not `π0 / (1 − π0)`.
-- **Mixing up the integrals.** `P_FA` integrates `p(x|y0)` and `P_D` integrates `p(x|y1)`, both over the **same** rejection region.
-- **Putting priors inside the rates.** `P_D` and `P_FA` use likelihoods only. The priors enter only in the risk formula.
-- **Forgetting the support.** Outside the range where the densities are non-zero (such as `[0, 1]`) there is nothing to integrate. Limit all integrals to the support.
-- **Ignoring the valid range of τ.** In Example 3 the formulas hold only for `τ > 1/2`. For smaller τ the region is empty and both rates are 0.
-- **Assuming the rejection region is a half-line.** It can be an interval (midterm) or several intervals. Solve `Λ(x) < τ` honestly.
-- **Swapping the ROC axes.** `P_FA` goes on the horizontal axis and `P_D` on the vertical axis.
+- **Flipping Λ.** If you compute $p(x|y_{1}) / p(x|y_{0})$ you must also flip the inequality. Do not mix the two conventions.
+- **Wrong prior ratio.** For zero-one loss it is $\tau = (1 - \pi_{0}) / \pi_{0}$, not $\pi_{0} / (1 - \pi_{0})$.
+- **Mixing up the integrals.** $P_{\mathrm{FA}}$ integrates $p(x|y_{0})$ and $P_{D}$ integrates $p(x|y_{1})$, both over the **same** rejection region.
+- **Putting priors inside the rates.** $P_{D}$ and $P_{\mathrm{FA}}$ use likelihoods only. The priors enter only in the risk formula.
+- **Forgetting the support.** Outside the range where the densities are non-zero (such as $[0, 1]$) there is nothing to integrate. Limit all integrals to the support.
+- **Ignoring the valid range of τ.** In Example 3 the formulas hold only for $\tau > 1/2$. For smaller τ the region is empty and both rates are 0.
+- **Assuming the rejection region is a half-line.** It can be an interval (midterm) or several intervals. Solve $\Lambda(x) < \tau$ honestly.
+- **Swapping the ROC axes.** $P_{\mathrm{FA}}$ goes on the horizontal axis and $P_{D}$ on the vertical axis.
 
-## Summary and Exam Recipe
+## 13. Summary and Exam Recipe
 
 **Key formulas**
 
-- `Λ(x) = p(x|y0) / p(x|y1)`. Decide y1 when `Λ(x) < τ`.
-- `τ_B = ((λ01 − λ11) / (λ10 − λ00)) · ((1 − π0) / π0)`, which becomes `(1 − π0) / π0` for zero-one loss.
-- `P_D = P_TP`, `P_FA = P_FP`, `P_TN = 1 − P_FA` and `P_M = P_FN = 1 − P_D`.
-- Zero-one risk: `R = π0 · P_FA + (1 − π0) · (1 − P_D)`.
-- ROC: `P_D` against `P_FA` as τ goes from 0 to ∞. It goes from (0, 0) to (1, 1), and its slope is `1/τ`.
-- Neyman-Pearson: for a given `P_FA ≤ η`, the LRT maximizes `P_D`.
+- $\Lambda(x) = p(x|y_{0}) / p(x|y_{1})$. Decide y1 when $\Lambda(x) < \tau$.
+- $\tau_B = ((\lambda_{01} - \lambda_{11}) / (\lambda_{10} - \lambda_{00})) \, ((1 - \pi_{0}) / \pi_{0})$, which becomes $(1 - \pi_{0}) / \pi_{0}$ for zero-one loss.
+- $P_{D} = P_{\mathrm{TP}}$, $P_{\mathrm{FA}} = P_{\mathrm{FP}}$, $P_{\mathrm{TN}} = 1 - P_{\mathrm{FA}}$ and $P_{M} = P_{\mathrm{FN}} = 1 - P_{D}$.
+- Zero-one risk: $R = \pi_{0} \, P_{\mathrm{FA}} + (1 - \pi_{0}) \, (1 - P_{D})$.
+- ROC: $P_{D}$ against $P_{\mathrm{FA}}$ as τ goes from 0 to ∞. It goes from (0, 0) to (1, 1), and its slope is $1/\tau$.
+- Neyman-Pearson: for a given $P_{\mathrm{FA}} \le \eta$, the LRT maximizes $P_{D}$.
 
 **Recipe for a typical question**
 
-1. Write `p(x|y0)`, `p(x|y1)` and `π0`. If a joint distribution is given, integrate it over x to get the priors, then divide to get the likelihoods.
-2. Compute `Λ(x) = p(x|y0) / p(x|y1)`.
-3. Find τ: use `(1 − π0) / π0` for zero-one loss, or the general formula with the costs.
-4. Solve `Λ(x) < τ` for x to get the rejection region (decide y1), keeping track of the support.
-5. Compute `P_FA` from `p(x|y0)` and `P_D` from `p(x|y1)` over that region.
-6. For the risk use `R = π0 · P_FA + (1 − π0) · (1 − P_D)`.
+1. Write $p(x|y_{0})$, $p(x|y_{1})$ and $\pi_{0}$. If a joint distribution is given, integrate it over x to get the priors, then divide to get the likelihoods.
+2. Compute $\Lambda(x) = p(x|y_{0}) / p(x|y_{1})$.
+3. Find τ: use $(1 - \pi_{0}) / \pi_{0}$ for zero-one loss, or the general formula with the costs.
+4. Solve $\Lambda(x) < \tau$ for x to get the rejection region (decide y1), keeping track of the support.
+5. Compute $P_{\mathrm{FA}}$ from $p(x|y_{0})$ and $P_{D}$ from $p(x|y_{1})$ over that region.
+6. For the risk use $R = \pi_{0} \, P_{\mathrm{FA}} + (1 - \pi_{0}) \, (1 - P_{D})$.
 7. For the ROC, express both rates as functions of τ and eliminate τ.
-8. For a maximum false alarm η, set `P_FA(τ) = η`, solve for τ, then read `P_D`.
+8. For a maximum false alarm η, set $P_{\mathrm{FA}}(\tau) = \eta$, solve for τ, then read $P_{D}$.

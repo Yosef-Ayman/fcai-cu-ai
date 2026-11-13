@@ -11,7 +11,7 @@ export type Heading = { id: string; text: string; level: 2 | 3 };
 export type QuizQuestion = {
   q: string;
   options: string[];
-  answer: number; // رقم الاختيار الصح، بيبدأ من 1
+  answer: number; // Correct option index, starting at 1.
   explain?: string;
 };
 
@@ -22,7 +22,7 @@ export function getLecture(course: string, n: string) {
 
   const { data, content } = matter(fs.readFileSync(file, "utf8"));
 
-  // نفس الـ slugger اللي بيستخدمه rehype-slug عشان الـ ids تطابق
+  // Use the same slugger as rehype-slug so the IDs match.
   const slugger = new GithubSlugger();
   const headings: Heading[] = [];
   for (const m of content.matchAll(/^(#{2,3})\s+(.+)$/gm)) {
