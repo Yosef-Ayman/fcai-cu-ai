@@ -68,3 +68,37 @@ export function getCourses() {
     .filter((c) => c.lectures.length > 0)
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }
+
+export function getLectureNavigation(course: string, currentN: string) {
+  if (!SAFE.test(course) || !SAFE.test(currentN)) return null;
+
+  const dir = path.join(ROOT, course, "lectures");
+  if (!fs.existsSync(dir)) return null;
+
+  const lectures = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => {
+      const n = f.replace(/\.mdx$/, "");
+      const { data } = matter(
+        fs.readFileSync(path.join(dir, f), "utf8")
+      );
+
+      return {
+        n,
+        title: (data.title as string) ?? `Lecture ${n}`,
+      };
+    })
+    .sort((a, b) =>
+      a.n.localeCompare(b.n, undefined, { numeric: true })
+    );
+
+  const index = lectures.findIndex((lecture) => lecture.n === currentN);
+
+  if (index === -1) return null;
+
+  return {
+    previous: lectures[index - 1] ?? null,
+    next: lectures[index + 1] ?? null,
+  };
+}

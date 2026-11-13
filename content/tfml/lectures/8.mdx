@@ -295,9 +295,9 @@ $d(x, y) = \lVert x-y\rVert_p = \left(\sum_{i=1}^{n} |x_i-y_i|^p\right)^{1/p}$
 
 | p | Name | Formula |
 | --- | --- | --- |
-| 2 | Euclidean | $\sqrt( \sum_i (x_{i} - y_{i})^2 )$ |
-| 1 | city block (Manhattan) | $\sum_i |x_{i} - y_{i}|$ |
-| ∞ | Chebyshev | $\max_i |x_{i} - y_{i}|$ |
+| 2 | Euclidean | √(Σᵢ (xᵢ − yᵢ)²) |
+| 1 | City Block (Manhattan) | Σᵢ \|xᵢ − yᵢ\| |
+| ∞ | Chebyshev | maxᵢ \|xᵢ − yᵢ\| |
 
 For $p = \infty$ take the limit of the p-norm expression: the largest term $\max_i |x_{i} - y_{i}|^p$ dominates the sum, and taking the p-th root leaves exactly $\max_i |x_{i} - y_{i}|$.
 

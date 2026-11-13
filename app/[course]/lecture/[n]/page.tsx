@@ -7,6 +7,7 @@ import { getLecture } from "@/lib/content";
 import remarkGfm from "remark-gfm";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
+import { LectureNavigation } from "@/components/lecture-navigation";
 
 // Make the heading itself link to its copyable anchor.
 const components = {
@@ -62,6 +63,7 @@ export default async function LecturePage({
         }}
       />
       {lecture.quiz.length > 0 && <Quiz questions={lecture.quiz} />}
+      <LectureNavigation course={course} currentLecture={n} />
     </article>
   );
 }
