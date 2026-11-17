@@ -414,7 +414,7 @@ The prior acts like three extra pseudo-observations in the denominator. (Same pa
 | Q1 | $p(x \mid \theta) = \theta e^{-\theta x}$ | $\hat{\theta} = m / \sum_i x_i = 1/\bar{x}$ |
 | Q2 | $p(x \mid \theta) = 2\theta x\, e^{-\theta x^{2}}$ | $\hat{\theta} = m / \sum_i x_i^2$ (as above) |
 | Q3 | naive Gaussian (independent dimensions) | per-dimension sample mean and ML variance |
-| Q4 | binary, $\Pr(1) = \theta$ | $\hat{\theta} = k/m$, the fraction of ones |
+| Q4 | binary, $p(0) = \theta$ | $\hat{\theta} = (m-k)/m$, the fraction of zeros |
 | Q5 | uniform on $[0, \theta]$ | $\hat{\theta} = \max_i x_i$ |
 
 The uniform case (Q5) is the one that is *not* a calculus problem. The likelihood is $L(\theta) = 1/\theta^{m}$ for $\theta \ge \max_i x_i$ and $0$ otherwise. Since $1/\theta^{m}$ is decreasing in $\theta$, the likelihood is maximized by the **smallest valid** $\theta$, which is the largest sample:

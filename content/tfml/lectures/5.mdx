@@ -270,7 +270,7 @@ E\!\left[2(\hat{\theta} - \theta) \mid S\right] = 0
 E[\hat{\theta} \mid S] = E[\theta \mid S].
 $$
 
-Since $\hat{\theta}(S)$ is a constant once $S$ is fixed, $E[\hat{\theta} \mid S] = \hat{\theta}(S)$, and we get the classic result:
+Since $\hat{\theta}(S)$ is a constant once $S$ is fixed, $E[\hat{\theta}(S) \mid S] = \hat{\theta}(S)$, and we get the classic result:
 
 $$
 \boxed{\;\hat{\theta}_{\text{BMMSE}}(S) = E[\theta \mid S]\;}
@@ -437,26 +437,26 @@ These come from Sheet 2 and the 2025 midterm. The posted exams are ML-heavy, so 
 
 ### 10.1 Sheet 2 Question 4 (binary data, ML)
 
-*Given i.i.d. binary data with $\Pr(x = 1) = \theta$, and $m$ samples of which $k$ are ones, find $\hat{\theta}_{\text{ML}}$.*
+*Given i.i.d. binary data with $p(x=0 \mid \theta) = \theta$ and $p(x=1 \mid \theta) = 1-\theta$, and $m$ samples of which $k$ are ones, find $\hat{\theta}_{\text{ML}}$. This is the same convention as the worked example above.*
 
-The likelihood counts the ones and zeros:
+The likelihood counts the zeros and ones:
 
 $$
-L(\theta) = \theta^{k}(1 - \theta)^{m-k}, \qquad
-\ln L(\theta) = k \ln \theta + (m - k)\ln(1 - \theta).
+L(\theta) = \theta^{m-k}(1 - \theta)^{k}, \qquad
+\ln L(\theta) = (m - k)\ln \theta + k\ln(1 - \theta).
 $$
 
 Differentiate and set to zero:
 
 $$
-\frac{k}{\theta} - \frac{m - k}{1 - \theta} = 0
+\frac{m - k}{\theta} - \frac{k}{1 - \theta} = 0
 \;\Longrightarrow\;
-k(1 - \theta) = (m - k)\theta
+(m - k)(1 - \theta) = k\theta
 \;\Longrightarrow\;
-\boxed{\;\hat{\theta}_{\text{ML}} = \frac{k}{m}.\;}
+\boxed{\;\hat{\theta}_{\text{ML}} = \frac{m - k}{m}.\;}
 $$
 
-This is the same computation as the Bernoulli example's ML part: the ML estimate is the observed frequency of ones.
+This is the same computation as the Bernoulli example's ML part: the ML estimate is the observed frequency of zeros.
 
 ### 10.2 Sheet 2 Question 1 (exponential, ML)
 
@@ -478,25 +478,14 @@ The ML estimate is the reciprocal of the sample mean. (The second derivative $-m
 
 *Given $p(x \mid \theta) = 2\theta x\, e^{-\theta x^{2}}$ for $x \ge 0$ and $m$ i.i.d. samples, find the ML estimate. Then, with the prior $p(\theta) = 3 e^{-3\theta}$, find the MAP estimate.*
 
-The log-likelihood is $\ln p(x \mid \theta) = \ln 2 + \ln \theta + \ln x - \theta x^{2}$, so
+This is the same ML/MAP problem that opens the exam section of the [Lecture 6 notes](/tfml/lecture/6), where it is worked in full. The results are
 
 $$
-\ln L(\theta) = m \ln(2\theta) + \sum_i \ln x_i - \theta \sum_i x_i^2
-\;\Longrightarrow\;
-\frac{d \ln L}{d\theta} = \frac{m}{\theta} - \sum_i x_i^2 = 0
-\;\Longrightarrow\;
-\hat{\theta}_{\text{ML}} = \frac{m}{\sum_i x_i^2}.
+\hat{\theta}_{\text{ML}} = \frac{m}{\sum_i x_i^2}, \qquad
+\hat{\theta}_{\text{MAP}} = \frac{m}{\sum_i x_i^2 + 3}.
 $$
 
-The MAP objective adds the log-prior $\ln 3 - 3\theta$:
-
-$$
-\frac{m}{\theta} - \sum_i x_i^2 - 3 = 0
-\;\Longrightarrow\;
-\boxed{\;\hat{\theta}_{\text{MAP}} = \frac{m}{\sum_i x_i^2 + 3}.\;}
-$$
-
-The prior $3e^{-3\theta}$ behaves like **three extra pseudo-observations** of $x^{2}$ in the denominator, shrinking the estimate toward zero. The full treatment, together with the EM continuation (Midterm Q3b), is in the [Lecture 7 notes](/tfml/lecture/7).
+The prior $3e^{-3\theta}$ behaves like **three extra pseudo-observations** of $x^{2}$ in the denominator, shrinking the estimate toward zero. The EM continuation (Midterm Q3b) is also in Lecture 6 (and in the [Lecture 7 notes](/tfml/lecture/7)).
 
 ### 10.4 AI practice questions (generated for this site)
 
@@ -524,7 +513,7 @@ $$
 - **Calling MAP "Bayesian ML".** MAP *is* Bayesian (it uses a prior); it becomes ML only when the prior is flat.
 - **Dropping the $p(\theta)$ factor.** In $\hat{\theta}_{\text{MAP}} = \arg\max p(\theta) p(S \mid \theta)$ the prior multiplies the likelihood; forgetting it silently turns the answer into the ML estimate.
 - **Maximizing the likelihood instead of its log.** For products it is far easier to maximize $\ln p(S \mid \theta) = \sum_i \ln p(x_i \mid \theta)$; the log is monotone, so the maximizer is the same.
-- **Mixing up the estimator and the estimate.** $\hat{\theta}(S)$ is the *rule*; $\hat{\theta}(S)$ evaluated on a concrete $S$ is the *number*.
+- **Mixing up the estimator and the estimate.** $\hat{\theta}(\cdot)$ is the *rule*; $\hat{\theta}(S)$ evaluated on a concrete $S$ is the *number*.
 - **Sign slip in the Lp norm.** $\lVert v \rVert_2^2 = \sum_i v[i]^2$ (no square root); the norm itself has the square root.
 - **Assuming unbiasedness for free.** ML is not automatically unbiased; the variance estimate in Lecture 6 is a famous counterexample.
 
