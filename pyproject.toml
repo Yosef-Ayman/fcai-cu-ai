@@ -1,0 +1,28 @@
+[project]
+name = "fcai-cu-ai"
+version = "1.0.0"
+requires-python = ">=3.12,<3.15"
+
+dependencies = [
+    "asgiref",
+    "certifi",
+    "charset-normalizer",
+    "dj-database-url",
+    "Django",
+    "django-environ",
+    "idna",
+    "Markdown",
+    "martor",
+    "nh3",
+    "pip",
+    "psycopg",
+    "psycopg-binary",
+    "pymdown-extensions",
+    "PyYAML",
+    "requests",
+    "sqlparse",
+    "tzdata",
+    "urllib3",
+    "whitenoise",
+    "zipp"
+]

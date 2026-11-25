@@ -1,0 +1,267 @@
+{% extends "lectures/base.html" %}
+{% block title %}{{ lecture.title }} · {{ course.title }}{% endblock %}
+{% block description %}{{ lecture.description }}{% endblock %}
+{% block og_title %}{{ lecture.title }} · {{ course.title }}{% endblock %}
+{% block og_description %}{{ lecture.description }}{% endblock %}
+{% block twitter_title %}{{ lecture.title }} · {{ course.title }}{% endblock %}
+{% block twitter_description %}{{ lecture.description }}{% endblock %}
+
+{% block body %}
+{% include "lectures/_topbar.html" with course=course %}
+
+<style>
+  .lec-main { max-width: 56rem; margin-inline: auto; width: 100%; }
+  .lec-backdrop { display: none; position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.5); }
+  .lec-backdrop.on { display: block; }
+  .side-btn[aria-expanded="true"] { background: var(--c-accent-soft); color: var(--c-accent); border-color: var(--c-accent); }
+
+  /* >= 1024px: two real columns, each one can be collapsed */
+  @media (min-width: 1024px) {
+    .lec-layout { display: grid; column-gap: 2.5rem; grid-template-columns: 14rem minmax(0,1fr) 15rem; }
+    .lec-layout[data-left="closed"] { grid-template-columns: minmax(0,1fr) 15rem; }
+    .lec-layout[data-right="closed"] { grid-template-columns: 14rem minmax(0,1fr); }
+    .lec-layout[data-left="closed"][data-right="closed"] { grid-template-columns: minmax(0,1fr); }
+    .lec-layout[data-left="closed"] #side-left,
+    .lec-layout[data-right="closed"] #side-right { display: none; }
+    .lec-side { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow-y: auto; }
+    .lec-close { display: none; }
+  }
+
+  /* < 1024px: the same sidebars become slide-over drawers */
+  @media (max-width: 1023.98px) {
+    .lec-side { position: fixed; top: 0; bottom: 0; z-index: 50; width: min(19rem, 86vw); overflow-y: auto;
+                background: var(--c-bg); padding: 1rem; visibility: hidden; transition: transform .2s, visibility .2s; }
+    #side-left  { left: 0;  transform: translateX(-100%); border-right: 1px solid var(--c-border); }
+    #side-right { right: 0; transform: translateX(100%);  border-left: 1px solid var(--c-border); }
+    .lec-layout[data-drawer="left"] #side-left,
+    .lec-layout[data-drawer="right"] #side-right { transform: none; visibility: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lec-side { transition: none; } }
+</style>
+
+<div id="lec-backdrop" class="lec-backdrop"></div>
+
+<div id="lec-layout" class="lec-layout mx-auto max-w-7xl px-4 py-8" data-left="open" data-right="open" data-drawer="">
+  <script>
+    // restore the collapsed state before first paint (no layout jump)
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem("lecture.sidebars.v1"));
+        var el = document.getElementById("lec-layout");
+        if (s && s.left === false) el.dataset.left = "closed";
+        if (s && s.right === false) el.dataset.right = "closed";
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Left: lectures -->
+  <aside id="side-left" class="lec-side" aria-label="Lectures">
+    <div class="flex items-center justify-between mb-3">
+      <a href="{% url 'course' course.slug %}" class="text-sm font-semibold text-heading hover:text-accent">{{ course.title }}</a>
+      <button class="lec-close h-8 w-8 rounded-md hover:bg-surface" data-close aria-label="Close lectures"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <nav>
+      <ul class="space-y-1 text-sm">
+        {% for l in lectures %}
+        <li>
+          <a href="{% url 'session' course.slug l.number %}"
+             {% if l.number == lecture.number %}aria-current="page"{% endif %}
+             class="block rounded px-2 py-1.5 {% if l.number == lecture.number %}bg-accent-soft text-accent font-medium{% else %}hover:bg-surface{% endif %}">
+            <span class="tabular-nums text-muted mr-1">{{ l.number }}.</span>{{ l.title }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Content -->
+  <main class="min-w-0">
+    <div class="lec-main">
+      <div class="sticky top-[3.5rem] z-20 flex items-center gap-2 mb-6 py-2 text-sm bg-[var(--c-bg)]">
+        <button id="btn-left" class="side-btn inline-flex items-center gap-2 rounded border border-line px-3 py-1.5 hover:bg-surface" aria-controls="side-left" aria-expanded="false">
+          <i class="fa-solid fa-bars-staggered"></i>Lectures
+        </button>
+        {% if lecture.toc %}
+        <button id="btn-right" class="side-btn ml-auto inline-flex items-center gap-2 rounded border border-line px-3 py-1.5 hover:bg-surface" aria-controls="side-right" aria-expanded="false">
+          <i class="fa-solid fa-list-ul"></i>On this page
+        </button>
+        {% endif %}
+      </div>
+
+      {% if not lecture.is_published %}
+      <p class="mb-4 rounded border border-line bg-accent-soft px-3 py-2 text-sm"><i class="fa-solid fa-eye-slash mr-2"></i>Draft: only staff can see this page.</p>
+      {% endif %}
+      <div class="flex items-start justify-between gap-4 mb-8">
+        <h1 class="text-3xl sm:text-4xl font-semibold text-heading">{{ lecture.title }}</h1>
+        <div class="flex items-center gap-2 shrink-0">
+          <details id="page-menu" class="relative">
+            <summary class="list-none cursor-pointer select-none inline-flex items-center gap-2 rounded border border-line px-3 py-1.5 text-sm hover:bg-surface [&::-webkit-details-marker]:hidden">
+              <i class="fa-regular fa-copy"></i><span>Page</span><i class="fa-solid fa-chevron-down text-xs text-muted"></i>
+            </summary>
+            <div class="absolute right-0 z-20 mt-2 w-60 rounded-md border border-line bg-bg p-1 text-sm shadow-lg">
+              <button type="button" id="copy-md" data-url="{% url 'session_markdown' course.slug lecture.number %}"
+                      class="flex w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-surface">
+                <i class="fa-regular fa-copy w-4 text-center text-muted"></i><span id="copy-md-label" aria-live="polite">Copy as Markdown</span>
+              </button>
+              <a href="{% url 'session_markdown' course.slug lecture.number %}" target="_blank" rel="noopener"
+                 class="flex items-center gap-3 rounded px-3 py-2 hover:bg-surface">
+                <i class="fa-brands fa-markdown w-4 text-center text-muted"></i>View as Markdown
+                <i class="fa-solid fa-arrow-up-right-from-square ml-auto text-xs text-muted"></i>
+              </a>
+              <a href="{% url 'session_markdown' course.slug lecture.number %}?download=1" download
+                 class="flex items-center gap-3 rounded px-3 py-2 hover:bg-surface">
+                <i class="fa-solid fa-download w-4 text-center text-muted"></i>Download .md
+              </a>
+            </div>
+          </details>
+        {% if request.user.is_staff %}
+        <a href="{% url 'admin:lectures_lecture_change' lecture.pk %}" class="shrink-0 rounded border border-line px-3 py-1.5 text-sm hover:border-accent"><i class="fa-solid fa-pen mr-2"></i>Edit</a>
+        {% endif %}
+        </div>
+      </div>
+
+      <article class="lecture prose max-w-none font-serif
+                      prose-headings:font-sans prose-p:leading-relaxed prose-lg
+                      prose-th:font-sans prose-code:before:content-none prose-code:after:content-none
+                      prose-code:bg-surface prose-code:px-1 prose-code:rounded">
+        {{ lecture.content_html|safe }}
+      </article>
+
+      <nav class="mt-14 pt-6 border-t border-line flex justify-between gap-4 text-sm" aria-label="Previous and next">
+        {% if prev_n %}
+          <a href="{% url 'session' course.slug prev_n %}" class="rounded border border-line px-4 py-3 hover:border-accent">
+            <i class="fa-solid fa-arrow-left mr-2"></i>Lecture {{ prev_n }}</a>
+        {% else %}<span></span>{% endif %}
+        {% if next_n %}
+          <a href="{% url 'session' course.slug next_n %}" class="rounded border border-line px-4 py-3 hover:border-accent">
+            Lecture {{ next_n }}<i class="fa-solid fa-arrow-right ml-2"></i></a>
+        {% endif %}
+      </nav>
+    </div>
+  </main>
+
+  <!-- Right: on this page -->
+  {% if lecture.toc %}
+  <aside id="side-right" class="lec-side" aria-label="On this page">
+    <div class="flex items-center justify-between mb-3">
+      <p class="text-sm font-semibold text-heading"><i class="fa-solid fa-list-ul mr-2 text-muted"></i>On this page</p>
+      <button class="lec-close h-8 w-8 rounded-md hover:bg-surface" data-close aria-label="Close table of contents"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <nav>
+      <ul class="text-sm border-l border-line">
+        {% for t in lecture.toc %}
+        <li>
+          <a href="#{{ t.id }}" data-target="{{ t.id }}"
+             class="toc-link block -ml-px border-l border-transparent py-1 text-muted hover:text-heading {% if t.level == 3 %}pl-7{% else %}pl-3{% endif %}">
+            {{ t.name }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </aside>
+  {% endif %}
+</div>
+
+<script>
+  (function () {
+    var KEY = "lecture.sidebars.v1";
+    var layout = document.getElementById("lec-layout");
+    var backdrop = document.getElementById("lec-backdrop");
+    var desktop = window.matchMedia("(min-width: 1024px)");
+    var btn = { left: document.getElementById("btn-left"), right: document.getElementById("btn-right") };
+
+    function isOpen(side) {
+      return desktop.matches ? layout.dataset[side] === "open" : layout.dataset.drawer === side;
+    }
+    function paint() {
+      ["left", "right"].forEach(function (s) { if (btn[s]) btn[s].setAttribute("aria-expanded", String(isOpen(s))); });
+      backdrop.classList.toggle("on", !desktop.matches && !!layout.dataset.drawer);
+    }
+    function saveDesktop() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ left: layout.dataset.left === "open", right: layout.dataset.right === "open" }));
+      } catch (e) {}
+    }
+    function toggle(side) {
+      if (desktop.matches) {
+        layout.dataset[side] = layout.dataset[side] === "open" ? "closed" : "open";
+        saveDesktop();
+      } else {
+        layout.dataset.drawer = layout.dataset.drawer === side ? "" : side;
+      }
+      paint();
+    }
+    function closeDrawer() { layout.dataset.drawer = ""; paint(); }
+
+    ["left", "right"].forEach(function (s) { if (btn[s]) btn[s].addEventListener("click", function () { toggle(s); }); });
+    backdrop.addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && layout.dataset.drawer) closeDrawer(); });
+    layout.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", closeDrawer); });
+    // on small screens, picking a lecture or a section closes the drawer
+    layout.querySelectorAll(".lec-side a").forEach(function (a) { a.addEventListener("click", function () { if (!desktop.matches) closeDrawer(); }); });
+    desktop.addEventListener("change", function () { layout.dataset.drawer = ""; paint(); });
+    paint();
+
+    // highlight the current section in "On this page"
+    var links = document.querySelectorAll(".toc-link");
+    if (!links.length || !("IntersectionObserver" in window)) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.dataset.target] = a; });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (a) { a.removeAttribute("aria-current"); });
+          byId[e.target.id].setAttribute("aria-current", "true");
+        }
+      });
+    }, { rootMargin: "-80px 0px -70% 0px" });
+    Object.keys(byId).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+  })();
+</script>
+<script>
+  // "Page" menu: copy the lecture's markdown source
+  (function () {
+    var menu = document.getElementById("page-menu");
+    var btn = document.getElementById("copy-md");
+    var label = document.getElementById("copy-md-label");
+    var idle = label.textContent;
+
+    document.addEventListener("click", function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.open = false; });
+
+    function flash(msg) { label.textContent = msg; setTimeout(function () { label.textContent = idle; }, 2000); }
+    function legacyCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      ta.remove();
+      if (!ok) throw new Error("copy failed");
+    }
+
+    btn.addEventListener("click", function () {
+      // fetch lazily: the markdown is not embedded in the page
+      var text = fetch(btn.dataset.url, { credentials: "same-origin" })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+      var done;
+      if (navigator.clipboard && window.ClipboardItem) {
+        // passing a promise keeps the user-gesture alive (needed by Safari)
+        done = navigator.clipboard.write([new ClipboardItem({
+          "text/plain": text.then(function (t) { return new Blob([t], { type: "text/plain" }); })
+        })]);
+      } else if (navigator.clipboard) {
+        done = text.then(function (t) { return navigator.clipboard.writeText(t); });
+      } else {
+        done = text.then(legacyCopy);
+      }
+      done.then(function () { flash("Copied!"); setTimeout(function () { menu.open = false; }, 700); })
+          .catch(function () { flash("Copy failed"); });
+    });
+  })();
+</script>
+{% endblock %}

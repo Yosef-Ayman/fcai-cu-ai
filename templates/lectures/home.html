@@ -1,0 +1,23 @@
+{% extends "lectures/base.html" %}
+{% block title %}Home · FCAI-CU AI{% endblock %}
+{% block body %}
+{% include "lectures/_topbar.html" %}
+<main class="mx-auto max-w-3xl px-4 py-12">
+  <h1 class="text-3xl font-semibold text-heading mb-8">Courses</h1>
+  <ul class="divide-y divide-line border-y border-line">
+    {% for c in courses %}
+    <li>
+      <a href="{% url 'course' c.slug %}" class="flex items-center gap-4 py-4 hover:bg-surface px-2 -mx-2 rounded">
+        <i class="fa-solid fa-book-open text-accent w-5 text-center"></i>
+        <span class="flex-1"><span class="font-medium">{{ c.title }}</span>
+          {% if c.description %}<span class="block text-sm text-muted">{{ c.description }}</span>{% endif %}</span>
+        <span class="text-sm text-muted">{{ c.count }} lecture{{ c.count|pluralize }}</span>
+        <i class="fa-solid fa-chevron-right text-xs text-muted"></i>
+      </a>
+    </li>
+    {% empty %}
+    <li class="py-6 text-muted">No courses yet. {% if request.user.is_staff %}<a class="text-accent" href="/admin/lectures/course/add/">Create the first course</a>.{% else %}Check back soon.{% endif %}</li>
+    {% endfor %}
+  </ul>
+</main>
+{% endblock %}

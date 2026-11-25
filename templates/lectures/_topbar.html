@@ -1,0 +1,16 @@
+<header class="sticky top-0 z-30 border-b border-line bg-bg">
+  <div class="mx-auto max-w-7xl px-4 h-14 flex items-center gap-3">
+    <a href="/" class="font-semibold text-heading"><i class="fa-solid fa-graduation-cap text-accent mr-2"></i>Lectures</a>
+    {% if course %}
+      <i class="fa-solid fa-chevron-right text-xs text-muted"></i>
+      <a href="{% url 'course' course.slug %}" class="hover:text-accent truncate">{{ course.title }}</a>
+    {% endif %}
+    <div class="ml-auto flex items-center gap-1">
+      {% if request.user.is_staff %}<a href="/admin/lectures/lecture/" class="h-9 px-3 inline-flex items-center gap-2 rounded-md text-sm hover:bg-surface"><i class="fa-solid fa-pen-to-square"></i>Manage</a>{% endif %}
+      <button data-theme-open class="h-9 w-9 rounded-md hover:bg-surface" aria-label="Customize colors"><i class="fa-solid fa-palette"></i></button>
+      <button onclick="toggleTheme()" class="h-9 w-9 rounded-md hover:bg-surface" aria-label="Toggle dark mode">
+        <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:inline"></i>
+      </button>
+    </div>
+  </div>
+</header>

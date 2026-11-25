@@ -1,0 +1,128 @@
+{% load static %}<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FCAI-CU AI | Artificial Intelligence Community{% endblock %}</title>
+
+  <meta name="description" content="{% block description %}Explore Artificial Intelligence with FCAI-CU AI. Learn, build, and collaborate through practical sessions, AI projects, and a community of future AI innovators.{% endblock %}">
+
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FCAI-CU AI">
+  <meta property="og:title" content="{% block og_title %}FCAI-CU AI | Artificial Intelligence Community{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Explore Artificial Intelligence with FCAI-CU AI. Learn, build, and collaborate through practical sessions, AI projects, and a community of future AI innovators.{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}FCAI-CU AI | Artificial Intelligence Community{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}Explore Artificial Intelligence with FCAI-CU AI. Learn, build, and collaborate through practical sessions, AI projects, and a community of future AI innovators.{% endblock %}">
+  <link rel="icon" href="{% static 'lectures/favicon.svg' %}" type="image/svg+xml">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0DLP7467"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-KJ0DLP7467');
+  </script>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (dark) document.documentElement.classList.add("dark");
+    })();
+  </script>
+  <!-- color tokens: defaults + localStorage overrides, applied before first paint -->
+  <script src="{% static 'lectures/theme.js' %}"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: { extend: {
+        fontFamily: { sans: ['"IBM Plex Sans"', "system-ui", "sans-serif"], serif: ['"Source Serif 4"', "Georgia", "serif"] },
+        // every color is a token: change it in theme.js (defaults) or in the Colors panel (per user)
+        colors: {
+          bg: "var(--c-bg)", surface: "var(--c-surface)", text: "var(--c-text)", heading: "var(--c-heading)",
+          muted: "var(--c-muted)", line: "var(--c-border)", accent: "var(--c-accent)", "accent-soft": "var(--c-accent-soft)"
+        }
+      } }
+    };
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" onload="hljs.highlightAll()"></script>
+
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]], processEscapes: true, tags: "ams" },
+      options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+    };
+  </script>
+  <script defer id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+
+  <style>
+    /* typography plugin colors come from the tokens */
+    .lecture.prose {
+      --tw-prose-body: var(--c-text); --tw-prose-headings: var(--c-heading); --tw-prose-lead: var(--c-muted);
+      --tw-prose-links: var(--c-accent); --tw-prose-bold: var(--c-heading); --tw-prose-counters: var(--c-muted);
+      --tw-prose-bullets: var(--c-muted); --tw-prose-hr: var(--c-border); --tw-prose-quotes: var(--c-heading);
+      --tw-prose-quote-borders: var(--c-accent); --tw-prose-captions: var(--c-muted); --tw-prose-code: var(--c-heading);
+      --tw-prose-pre-code: var(--c-code-text); --tw-prose-pre-bg: var(--c-code-bg);
+      --tw-prose-th-borders: var(--c-border); --tw-prose-td-borders: var(--c-border);
+    }
+    .lecture div.arithmatex, .lecture mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+    .lecture table { display: block; overflow-x: auto; max-width: 100%; }
+    .lecture h2, .lecture h3 { scroll-margin-top: 5rem; }
+    .lecture pre code.hljs { background: transparent; padding: 0; }
+    .lecture .headerlink { margin-left: .4rem; opacity: 0; text-decoration: none; font-weight: 400; color: var(--c-accent); transition: opacity .15s; }
+    .lecture h2:hover .headerlink, .lecture h3:hover .headerlink, .lecture .headerlink:focus { opacity: 1; }
+    .lecture .admonition { border-left: 4px solid var(--c-accent); background: var(--c-accent-soft); padding: .75rem 1rem; border-radius: .375rem; margin: 1.25rem 0; }
+    .lecture .admonition-title { font-weight: 600; margin: 0 0 .25rem; }
+    .lecture .admonition p:last-child { margin-bottom: 0; }
+    .toc-link[aria-current="true"] { color: var(--c-accent); border-color: var(--c-accent); font-weight: 500; }
+    .mode-tab { padding: .35rem .8rem; border-radius: .375rem; font-size: .875rem; }
+    .mode-tab[aria-selected="true"] { background: var(--c-accent-soft); color: var(--c-accent); font-weight: 500; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body class="bg-bg text-text font-sans antialiased">
+  {% block body %}{% endblock %}
+
+  <dialog id="theme-dialog" class="rounded-lg p-0 w-[min(34rem,calc(100vw-2rem))] bg-bg text-text border border-line backdrop:bg-black/50">
+    <div class="p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-semibold text-heading"><i class="fa-solid fa-palette mr-2 text-accent"></i>Colors</h2>
+        <button id="theme-close" class="h-8 w-8 rounded-md hover:bg-surface" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div role="tablist" class="flex gap-1 mb-3">
+        <button role="tab" data-mode="light" class="mode-tab" aria-selected="true"><i class="fa-solid fa-sun mr-2"></i>Light</button>
+        <button role="tab" data-mode="dark" class="mode-tab" aria-selected="false"><i class="fa-solid fa-moon mr-2"></i>Dark</button>
+      </div>
+      <p class="text-sm text-muted mb-2">One token per line, like <code>--c-accent: #e11d48;</code>. Any CSS color works. Tokens you delete use the default. The page updates as you type.</p>
+      <textarea id="theme-text" spellcheck="false" rows="11" class="w-full rounded border border-line bg-surface p-3 font-mono text-sm text-text"></textarea>
+      <p id="theme-status" class="mt-2 text-sm text-muted" role="status"></p>
+      <ul id="theme-legend" class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted"></ul>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="theme-reset" class="rounded border border-line px-3 py-1.5 text-sm hover:bg-surface">Reset to defaults</button>
+        <button id="theme-save" class="rounded bg-accent px-3 py-1.5 text-sm font-medium" style="color: var(--c-bg)">Save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    function toggleTheme() {
+      var dark = document.documentElement.classList.toggle("dark");
+      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    }
+  </script>
+</body>
+</html>
