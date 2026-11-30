@@ -29,6 +29,65 @@
     }
   };
 
+  var PRESETS = [
+    {
+      id: "ocean",
+      label: "🌊 Ocean",
+      light: {
+        "--c-bg": "#f4fafb", "--c-surface": "#e3f1f4", "--c-text": "#1f3a44", "--c-heading": "#0b2530",
+        "--c-muted": "#5f7f8a", "--c-border": "#cfe3e8", "--c-accent": "#0e7490", "--c-accent-soft": "#d5eef4",
+        "--c-code-bg": "#12303a", "--c-code-text": "#cfe8ee"
+      },
+      dark: {
+        "--c-bg": "#071a21", "--c-surface": "#0d2832", "--c-text": "#d3e6ec", "--c-heading": "#ffffff",
+        "--c-muted": "#8fb0ba", "--c-border": "#17404d", "--c-accent": "#38bdd8", "--c-accent-soft": "#0f3a47",
+        "--c-code-bg": "#04111a", "--c-code-text": "#bfe3ec"
+      }
+    },
+    {
+      id: "rose",
+      label: "🌹 Rose",
+      light: {
+        "--c-bg": "#fff8f9", "--c-surface": "#fdecef", "--c-text": "#3b2a2f", "--c-heading": "#2a1217",
+        "--c-muted": "#8a6a72", "--c-border": "#f3d9de", "--c-accent": "#e11d48", "--c-accent-soft": "#fde3e9",
+        "--c-code-bg": "#2b1a20", "--c-code-text": "#f1d5db"
+      },
+      dark: {
+        "--c-bg": "#1a0d11", "--c-surface": "#2a161c", "--c-text": "#f1dde1", "--c-heading": "#ffffff",
+        "--c-muted": "#c49ba5", "--c-border": "#43222b", "--c-accent": "#fb7185", "--c-accent-soft": "#4a1b27",
+        "--c-code-bg": "#12080b", "--c-code-text": "#f1d5db"
+      }
+    },
+    {
+      id: "forest",
+      label: "🌲 Forest",
+      light: {
+        "--c-bg": "#f6faf5", "--c-surface": "#e8f1e6", "--c-text": "#243428", "--c-heading": "#12231a",
+        "--c-muted": "#6a8070", "--c-border": "#d5e4d2", "--c-accent": "#15803d", "--c-accent-soft": "#dcf1e0",
+        "--c-code-bg": "#1b2a21", "--c-code-text": "#d3e8d8"
+      },
+      dark: {
+        "--c-bg": "#0a140e", "--c-surface": "#12221a", "--c-text": "#dcebdf", "--c-heading": "#ffffff",
+        "--c-muted": "#92b09a", "--c-border": "#1f3a2a", "--c-accent": "#4ade80", "--c-accent-soft": "#14391f",
+        "--c-code-bg": "#060e09", "--c-code-text": "#cfe6d5"
+      }
+    },
+    {
+      id: "violet",
+      label: "🔮 Violet",
+      light: {
+        "--c-bg": "#faf8ff", "--c-surface": "#efeafc", "--c-text": "#2c2745", "--c-heading": "#1a1433",
+        "--c-muted": "#756f95", "--c-border": "#e1daf5", "--c-accent": "#6d28d9", "--c-accent-soft": "#e9e0fb",
+        "--c-code-bg": "#221b3d", "--c-code-text": "#ddd6f5"
+      },
+      dark: {
+        "--c-bg": "#0f0b1e", "--c-surface": "#1a1433", "--c-text": "#e4def7", "--c-heading": "#ffffff",
+        "--c-muted": "#a59fc9", "--c-border": "#2c2450", "--c-accent": "#a78bfa", "--c-accent-soft": "#2a1f56",
+        "--c-code-bg": "#090614", "--c-code-text": "#ddd6f5"
+      }
+    }
+  ];
+
   var known = {};
   TOKENS.forEach(function (t) { known[t[0]] = true; });
 
@@ -83,6 +142,13 @@
     var ta = document.getElementById("theme-text");
     var status = document.getElementById("theme-status");
     var legend = document.getElementById("theme-legend");
+    var presetsBox = document.getElementById("theme-presets");
+    if (!presetsBox && ta && ta.parentNode) {
+      presetsBox = document.createElement("div");
+      presetsBox.id = "theme-presets";
+      presetsBox.className = "flex flex-wrap gap-2 mb-3";
+      ta.parentNode.insertBefore(presetsBox, ta);
+    }
     var tabs = dlg.querySelectorAll("[data-mode]");
     var mode = "light", drafts = {}, wasDark = false;
 
@@ -110,6 +176,23 @@
       html.classList.toggle("dark", m === "dark");  // preview the mode being edited (not persisted)
       tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.mode === m)); });
       validate();
+    }
+
+    if (presetsBox) {
+      presetsBox.innerHTML = "";
+      PRESETS.forEach(function (p) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.preset = p.id;
+        btn.textContent = p.label;
+        btn.addEventListener("click", function () {
+          drafts[mode] = serialize(p[mode]);
+          ta.value = drafts[mode];
+          apply(drafts);
+          validate();
+        });
+        presetsBox.appendChild(btn);
+      });
     }
 
     function open() {
